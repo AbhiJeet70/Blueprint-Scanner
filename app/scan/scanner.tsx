@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { itemOf, SAMPLE_CALLOUTS, type Callouts } from "@/lib/callouts";
 import { checkTables } from "@/lib/checks";
 import { toCsv } from "@/lib/csv";
 import { readLines } from "@/lib/read-lines";
@@ -13,11 +14,11 @@ import { NeededPanel } from "./needed";
 import { PartPanel } from "./part-panel";
 import { TableEditor } from "./table-editor";
 
-type Page = { name: string; src: string; blob?: Blob };
+type Page = { name: string; src: string; blob?: Blob; callouts?: Callouts };
 type Phase = "idle" | "working" | "done";
 
-const MOUNTS: Page = { name: "Humvee engine mounts", src: "/samples/engine-mounts.png" };
-const ALTERNATOR: Page = { name: "Tractor alternator", src: "/samples/alternator.png" };
+const MOUNTS: Page = { name: "Humvee engine mounts", src: "/samples/engine-mounts.png", callouts: SAMPLE_CALLOUTS["engine-mounts"] };
+const ALTERNATOR: Page = { name: "Tractor alternator", src: "/samples/alternator.png", callouts: SAMPLE_CALLOUTS.alternator };
 const EMPTY: Result = { tables: [], issues: [], decisions: [], requests: 0 };
 const SAVED: Result = {
   ...EMPTY,
@@ -32,6 +33,8 @@ const SAVED_STEPS: Step[] = [
 ];
 const IDEAS = ["Part numbers and quantities", "Stock numbers (NSN)", "The figure number and title"];
 const ZOOMS = [1, 1.5, 2, 3, 4];
+/** At 200%, the drawing half of a sample fills the viewer. */
+const DRAWING_ZOOM = ZOOMS.indexOf(2);
 
 /** `wish` is a request picked on the home page, before there is an image. */
 export function Scanner({ live, example, wish }: { live: boolean; example: boolean; wish: string }) {
@@ -49,9 +52,12 @@ export function Scanner({ live, example, wish }: { live: boolean; example: boole
   const [fact, setFact] = useState<number | null>(null);
   /** A part number being looked up in the manuals. */
   const [part, setPart] = useState<string | null>(null);
+  /** The item number circled in the drawing, or "". */
+  const [item, setItem] = useState("");
   const [dragging, setDragging] = useState(false);
   const job = useRef<AbortController | null>(null);
   const picker = useRef<HTMLInputElement>(null);
+  const canvas = useRef<HTMLDivElement>(null);
 
   useEffect(() => () => job.current?.abort(), []);
   useEffect(() => {
@@ -75,6 +81,7 @@ export function Scanner({ live, example, wish }: { live: boolean; example: boole
     setActive(null);
     setFact(null);
     setPart(null);
+    setItem("");
     setAsked("");
     setZoom(0);
     setPhase("idle");
@@ -155,6 +162,33 @@ export function Scanner({ live, example, wish }: { live: boolean; example: boole
   function pick(next: number | null) {
     flushSync(() => setFact(next));
     document.getElementById("point")?.scrollIntoView({ block: "center", inline: "center" });
+  }
+
+  /** Circle an item in the drawing, close enough to read. Choosing it again removes the circle. */
+  function showItem(next: string) {
+    const same = next === item;
+    flushSync(() => {
+      setItem(same ? "" : next);
+      if (!same) setZoom((now) => Math.max(now, DRAWING_ZOOM));
+    });
+    const view = canvas.current;
+    if (same || !view) return;
+    // An item can be on the drawing several times, so centre on all of its circles.
+    const circles = [...view.querySelectorAll('.callout[aria-pressed="true"]')].map((circle) => circle.getBoundingClientRect());
+    const middle = (sides: number[]) => (Math.min(...sides) + Math.max(...sides)) / 2;
+    const frame = view.getBoundingClientRect();
+    view.scrollBy({
+      left: middle(circles.flatMap(({ left, right }) => [left, right])) - (frame.left + frame.right) / 2,
+      top: middle(circles.flatMap(({ top, bottom }) => [top, bottom])) - (frame.top + frame.bottom) / 2,
+    });
+    view.scrollIntoView({ block: "nearest" });
+  }
+
+  /** From a number on the drawing to its row. */
+  function showRow(next: string) {
+    flushSync(() => setItem(next));
+    const row = shown?.rows.find((candidate) => itemOf(candidate, shown) === next);
+    if (row) document.getElementById(`row-${row.id}`)?.scrollIntoView({ block: "center" });
   }
 
   const approve = (rowId: number) => setApproved((all) => new Set(all).add(rowId));
@@ -262,9 +296,19 @@ export function Scanner({ live, example, wish }: { live: boolean; example: boole
           </div>
           <button type="button" onClick={() => open(null)}>New image</button>
         </div>
-        <div className={phase === "working" ? "canvas working" : "canvas"} tabIndex={0} role="region" aria-label="Page, scrollable">
+        <div ref={canvas} className={phase === "working" ? "canvas working" : "canvas"} tabIndex={0} role="region" aria-label="Page, scrollable">
           <div style={{ width: `${ZOOMS[zoom]! * 100}%` }}>
-            <Sheet src={page.src} alt={page.name} tables={result.tables} active={active} onPick={setActive} point={fact === null ? null : result.needed?.facts[fact]?.box} />
+            <Sheet
+              src={page.src}
+              alt={page.name}
+              tables={result.tables}
+              active={active}
+              onPick={setActive}
+              point={fact === null ? null : result.needed?.facts[fact]?.box}
+              callouts={shown && page.callouts}
+              item={item}
+              onItem={showRow}
+            />
           </div>
         </div>
       </section>
@@ -338,6 +382,9 @@ export function Scanner({ live, example, wish }: { live: boolean; example: boole
               onEdit={edit}
               onApprove={approve}
               onFind={setPart}
+              callouts={page.callouts}
+              item={item}
+              onItem={showItem}
             />
           </div>
         )}

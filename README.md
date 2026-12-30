@@ -6,7 +6,7 @@ Give it a page from an equipment manual. AI copies the parts list into rows, the
 
 You can drop, paste or choose an image. The page and its tables sit side by side, and each table has its own tab.
 
-It is built for parts lists, and it can read other tables too. You can correct any cell and download each table for Excel. **Find**, next to a part number, lists the pages in four public truck manuals that have the same number.
+It is built for parts lists, and it can read other tables too. You can correct any cell and download each table for Excel. **Find**, next to a part number, lists the pages in four public truck manuals that have the same number. On the two sample pages, **Show** circles a part's number in the drawing. A script found those numbers, and each mark was checked by eye. No AI does this yet, so it does not work on uploaded pages.
 
 > **Early version.** Two real scans so far, both on clean pages, using the free model Particle 1 (December 2026):
 >

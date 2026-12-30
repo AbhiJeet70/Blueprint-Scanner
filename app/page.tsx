@@ -21,6 +21,7 @@ const STEPS = [
   { title: "Look parts up and download", text: "Fix any cell, find a part elsewhere in the manuals and open the list in Excel." },
 ];
 const REASONS = [
+  { title: "Finds the part in the drawing", text: "On the two sample pages, choose a part and its number is circled in the drawing. Your own pages come next." },
   { title: "Knows where parts are used", text: "Pick a part number from your page to see every truck and figure that lists it." },
   { title: "Leaves the last word to you", text: "When the AI changes a cell, you see the old value, the new value and the reason." },
 ];

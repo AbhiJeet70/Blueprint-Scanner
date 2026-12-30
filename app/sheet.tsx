@@ -1,3 +1,4 @@
+import type { Callouts } from "@/lib/callouts";
 import type { Box, Table } from "@/lib/types";
 
 export const at = (box: Box) => ({
@@ -16,6 +17,10 @@ export function Sheet(props: {
   onPick: (id: number) => void;
   /** One value to point at. */
   point?: Box | null;
+  /** Item numbers on the drawing, and the one to circle. */
+  callouts?: Callouts;
+  item?: string;
+  onItem?: (item: string) => void;
 }) {
   return (
     <div className="sheet">
@@ -36,6 +41,19 @@ export function Sheet(props: {
               <span>{index + 1}</span>
             </button>
           ),
+      )}
+      {Object.entries(props.callouts ?? {}).flatMap(([item, boxes]) =>
+        boxes.map((box, i) => (
+          <button
+            key={`${item}-${i}`}
+            type="button"
+            className="callout"
+            aria-label={`Item ${item} in the drawing`}
+            aria-pressed={item === props.item}
+            onClick={() => props.onItem?.(item)}
+            style={{ left: `${(box.left + box.right) / 20}%`, top: `${(box.top + box.bottom) / 20}%` }}
+          />
+        )),
       )}
       {props.point && <div className="point" id="point" style={at(props.point)} />}
     </div>

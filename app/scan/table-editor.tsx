@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { itemOf, type Callouts } from "@/lib/callouts";
 import type { Row, Table } from "@/lib/types";
 import { toCsv } from "@/lib/csv";
 
@@ -11,8 +12,12 @@ export function TableEditor(props: {
   onApprove: (rowId: number) => void;
   /** Look a part number up in the manuals. */
   onFind: (number: string) => void;
+  /** Item numbers on the drawing, if they are known, and the one that is circled. */
+  callouts?: Callouts;
+  item: string;
+  onItem: (item: string) => void;
 }) {
-  const { table, doubt, onEdit, onApprove, onFind } = props;
+  const { table, doubt, onEdit, onApprove, onFind, callouts, item, onItem } = props;
   const [all, setAll] = useState(false);
   const names = table.columns.map((column, i) => column.name || `Column ${i + 1}`);
   const every = table.columns.map((_, i) => i);
@@ -40,8 +45,10 @@ export function TableEditor(props: {
           <tbody>
             {table.rows.map((row, r) => {
               const reason = doubt(row);
+              const own = itemOf(row, table);
+              const drawn = Boolean(callouts?.[own]);
               return [
-                <tr key={row.id} id={`row-${row.id}`} className={reason ? "flag" : undefined}>
+                <tr key={row.id} id={`row-${row.id}`} className={[reason && "flag", drawn && own === item && "picked"].filter(Boolean).join(" ") || undefined}>
                   {shown.map((i) => (
                     <td key={i} className={table.columns[i]!.role}>
                       <input
@@ -50,6 +57,9 @@ export function TableEditor(props: {
                         aria-label={`${names[i]}, row ${r + 1}`}
                         onChange={(event) => onEdit(row.id, i, event.target.value)}
                       />
+                      {table.columns[i]!.role === "item" && drawn && (
+                        <button type="button" aria-label={`Show item ${own} in the drawing`} aria-pressed={own === item} onClick={() => onItem(own)}>Show</button>
+                      )}
                       {table.columns[i]!.role === "part_number" && row.cells[i]?.trim() && (
                         <button type="button" aria-label={`Find ${row.cells[i]} in the manuals`} onClick={() => onFind(row.cells[i]!.trim())}>Find</button>
                       )}
