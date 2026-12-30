@@ -292,6 +292,10 @@ input::placeholder { color: #8597ac; opacity: 1; }
   .route li:last-child::after { top: auto; right: auto; bottom: 0; left: -8px; width: 14px; height: 2px; }
   .hero h1 { font-size: min(11vw, 4.3rem); }
   .bench { height: auto; }
+  .stage { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .camera { aspect-ratio: 34 / 22; }
+  .copied { border-left: 0; }
+  .copied :is(td, th) { height: 1.75rem; padding-inline: 0.8rem; }
   .canvas { max-height: 46dvh; }
   .results .bar { flex-wrap: wrap; }
   .results .scroll { max-height: 70dvh; }
@@ -302,11 +306,7 @@ input::placeholder { color: #8597ac; opacity: 1; }
   .top nav { gap: 1rem; }
   .top nav .extra { display: none; }
   .brand { font-size: 1.25rem; }
-  .stage, .reasons li { grid-template-columns: minmax(0, 1fr); }
-  .stage { height: auto; }
-  .camera { aspect-ratio: 34 / 22; }
-  .copied { border-left: 0; }
-  .copied :is(td, th) { height: 1.75rem; padding-inline: 0.8rem; }
+  .reasons li { grid-template-columns: minmax(0, 1fr); }
   .request { flex-wrap: wrap; padding-block: 0.8rem; }
   .home .typed { flex: 1 0 100%; }
   .home .state { flex: 1; }
