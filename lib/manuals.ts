@@ -18,3 +18,6 @@ export const MANUALS = [
   { id: "data-6", number: "TM 9-2320-272-24P-1", name: "M939 5-ton truck" },
   { id: "data-9", number: "TM 9-2320-283-24P", name: "M915 line-haul tractor" },
 ];
+
+const FILES = "https://huggingface.co/datasets/enginuity2025/enginuity-bench/blob/main/task-1-component-identification/pdfs";
+export const pdfLink = (manual: string) => `${FILES}/${manual}.pdf`;

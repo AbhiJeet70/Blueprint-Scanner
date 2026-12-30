@@ -7,7 +7,7 @@ const mono = DM_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--
 
 export const metadata: Metadata = {
   title: "Blueprint Scanner",
-  description: "Turn the tables in a drawing, scan or photo into rows you can check and download.",
+  description: "Turn a page from an equipment manual into a parts list you can check, look up and download.",
 };
 export const viewport: Viewport = { themeColor: "#0a1019" };
 

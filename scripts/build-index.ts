@@ -5,7 +5,7 @@
 import { writeFileSync } from "node:fs";
 import { Index } from "@upstash/vector";
 import { DIMENSIONS, embed } from "../lib/embed.ts";
-import { loadPassages } from "../lib/library.ts";
+import { loadPassages } from "../lib/pages.ts";
 import type { Passage } from "../lib/manuals.ts";
 import { hasUpstash, KINDS } from "../lib/store.ts";
 

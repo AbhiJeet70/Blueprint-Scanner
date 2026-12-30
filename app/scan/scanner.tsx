@@ -5,30 +5,37 @@ import { flushSync } from "react-dom";
 import { checkTables } from "@/lib/checks";
 import { toCsv } from "@/lib/csv";
 import { readLines } from "@/lib/read-lines";
-import saved from "@/lib/saved-pump-parts.json";
+import saved from "@/lib/saved-engine-mounts.json";
 import { shrink } from "@/lib/shrink";
 import { MAX_NEED, type Decision, type Result, type Row, type Step, type StreamEvent, type Table } from "@/lib/types";
 import { Sheet, Tabs } from "../sheet";
 import { NeededPanel } from "./needed";
+import { PartPanel } from "./part-panel";
 import { TableEditor } from "./table-editor";
 
 type Page = { name: string; src: string; blob?: Blob };
 type Phase = "idle" | "working" | "done";
 
-const PUMP: Page = { name: "Pump parts page", src: "/samples/pump-parts.png" };
-const DRAWING: Page = { name: "Practice drawing", src: "/samples/practice-drawing.png" };
+const MOUNTS: Page = { name: "Humvee engine mounts", src: "/samples/engine-mounts.png" };
+const ALTERNATOR: Page = { name: "Tractor alternator", src: "/samples/alternator.png" };
 const EMPTY: Result = { tables: [], issues: [], decisions: [], requests: 0 };
-const SAVED: Result = { ...EMPTY, tables: saved as Table[], issues: checkTables(saved as Table[]) };
+const SAVED: Result = {
+  ...EMPTY,
+  tables: saved.tables as Table[],
+  decisions: saved.decisions as Decision[],
+  issues: checkTables(saved.tables as Table[]),
+};
 const SAVED_STEPS: Step[] = [
-  { title: "Opened a saved reading", detail: "Qwen3.6-27B read this page in July 2026. The AI is not running now." },
-  { title: "Checks found nothing more to look at" },
+  { title: "Opened a saved reading", detail: "Particle 1 read this parts list in December 2026. The AI is not running now." },
+  { title: "Copied 17 parts" },
+  { title: "Zoomed in on two rows that looked odd", detail: "Both were right. One had the supplier code 7X677 in a column of plain numbers." },
 ];
-const IDEAS = ["Part numbers and quantities", "The title, date and revision", "The total and due date"];
+const IDEAS = ["Part numbers and quantities", "Stock numbers (NSN)", "The figure number and title"];
 const ZOOMS = [1, 1.5, 2, 3, 4];
 
 /** `wish` is a request picked on the home page, before there is an image. */
 export function Scanner({ live, example, wish }: { live: boolean; example: boolean; wish: string }) {
-  const [page, setPage] = useState<Page | null>(example ? PUMP : null);
+  const [page, setPage] = useState<Page | null>(example ? MOUNTS : null);
   const [phase, setPhase] = useState<Phase>(example ? "done" : "idle");
   const [steps, setSteps] = useState<Step[]>(example ? SAVED_STEPS : []);
   const [result, setResult] = useState<Result>(example ? SAVED : EMPTY);
@@ -40,6 +47,8 @@ export function Scanner({ live, example, wish }: { live: boolean; example: boole
   /** The request that the result on screen answers. */
   const [asked, setAsked] = useState("");
   const [fact, setFact] = useState<number | null>(null);
+  /** A part number being looked up in the manuals. */
+  const [part, setPart] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const job = useRef<AbortController | null>(null);
   const picker = useRef<HTMLInputElement>(null);
@@ -65,6 +74,7 @@ export function Scanner({ live, example, wish }: { live: boolean; example: boole
     setPage(next);
     setActive(null);
     setFact(null);
+    setPart(null);
     setAsked("");
     setZoom(0);
     setPhase("idle");
@@ -75,7 +85,7 @@ export function Scanner({ live, example, wish }: { live: boolean; example: boole
   }
 
   function openSaved() {
-    open(PUMP);
+    open(MOUNTS);
     setSteps(SAVED_STEPS);
     setResult(SAVED);
     setActive(SAVED.tables[0]!.id);
@@ -211,7 +221,7 @@ export function Scanner({ live, example, wish }: { live: boolean; example: boole
       <div className="start">
         <div className="card">
           <h1>Start your scan</h1>
-          {need ? <p>Choose the page to look in for <strong>“{need}”</strong>.</p> : <p>Choose a page. Next, you can say what you need from it.</p>}
+          {need ? <p>Choose the page to look in for <strong>“{need}”</strong>.</p> : <p>Choose a parts page from an equipment manual. Other tables work too.</p>}
           {alert}
           <div className={dragging ? "drop over" : "drop"} {...drop}>
             <p className="big">Drop an image here</p>
@@ -224,17 +234,17 @@ export function Scanner({ live, example, wish }: { live: boolean; example: boole
           <div className="samples">
             <button type="button" onClick={openSaved}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/samples/pump-parts-small.webp" alt="" />
-              <span><strong>{PUMP.name}</strong>44 parts from a public manual, read earlier by AI. Opens at once.</span>
+              <img src="/samples/engine-mounts-small.webp" alt="" />
+              <span><strong>{MOUNTS.name}</strong>A drawing and its 17 parts, already read by AI.</span>
             </button>
-            <button type="button" onClick={() => open(DRAWING)}>
+            <button type="button" onClick={() => open(ALTERNATOR)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/samples/practice-drawing-small.webp" alt="" />
-              <span><strong>{DRAWING.name}</strong>A made-up drawing with three tables, for trying a live reading.</span>
+              <img src="/samples/alternator-small.webp" alt="" />
+              <span><strong>{ALTERNATOR.name}</strong>A drawing and its 13 parts, for a live scan.</span>
             </button>
           </div>
           <p className="credit">
-            Manual page: <a href="https://huggingface.co/datasets/enginuity2025/enginuity-bench">Enginuity Bench</a>, Apache 2.0.
+            Manual pages: <a href="https://huggingface.co/datasets/enginuity2025/enginuity-bench">Enginuity Bench</a>, Apache 2.0.
           </p>
         </div>
       </div>
@@ -315,6 +325,8 @@ export function Scanner({ live, example, wish }: { live: boolean; example: boole
           <NeededPanel need={asked} needed={result.needed} tables={result.tables} picked={fact} onPick={pick} />
         )}
 
+        {part && <PartPanel key={part} number={part} onClose={() => setPart(null)} />}
+
         {shown && (
           <div className="paper">
             <Tabs tables={result.tables} active={active} counts={counts} onPick={setActive} />
@@ -325,6 +337,7 @@ export function Scanner({ live, example, wish }: { live: boolean; example: boole
               doubt={doubt}
               onEdit={edit}
               onApprove={approve}
+              onFind={setPart}
             />
           </div>
         )}

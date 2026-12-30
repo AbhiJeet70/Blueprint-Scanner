@@ -1,16 +1,16 @@
 # Blueprint Scanner
 
-Give it a drawing, a scan or a photo. It finds the tables anywhere on the page, copies them into rows, and points out the rows a person should check.
+Give it a page from an equipment manual. It copies the parts list into rows, points out the rows a person should check, and shows where else each part is used.
 
 You can drop, paste or choose an image. The page and its tables sit side by side, and each table has its own tab.
 
-It works on parts lists (bills of materials), wire lists, revision tables and other tables. You can correct any cell and download each table for Excel.
+It is built for parts lists, and it can read other tables too. You can correct any cell and download each table for Excel. **Find**, next to a part number, lists the pages in four public truck manuals that have the same number.
 
 > **Early version.** Two real scans so far, both on clean pages, using the free model Particle 1 (December 2026):
 >
 > | Page | Checked against | Result |
 > |---|---|---|
-> | Practice drawing, 3 tables | Every cell | 87 of 87 right |
+> | Made-up drawing, 3 tables | Every cell | 87 of 87 right |
 > | Public manual page, 44 rows | Item, part number and quantity | 132 of 132 right |
 >
 > Two pages are too few to give an accuracy figure. A test on 60 public tables comes next.
@@ -131,6 +131,6 @@ Images are sent to an outside AI service, so do not upload confidential pages. T
 
 The manuals are TM 9-2320-280-24P, TM 9-2320-360-24P, TM 9-2320-272-24P-1 and TM 9-2320-283-24P, all marked "Approved for public release; distribution is unlimited". Their tables come from Enginuity Bench, where an AI read them. I kept a row only if its part number is also in the PDF's own text, and dropped the rest.
 
-`public/samples/pump-parts.png` is an unchanged page from Enginuity Bench, by Kumar, Motiyani, Kasturi, Seefried, Movva and Ghosal (2026), [doi:10.57967/hf/8702](https://doi.org/10.57967/hf/8702), shared under [Apache 2.0](LICENSES/Apache-2.0.txt). Its saved reading is from Qwen3.6-27B, which I ran in July 2026. I made the practice drawing for this project.
+The two images in `public/samples/` are from Enginuity Bench, by Kumar, Motiyani, Kasturi, Seefried, Movva and Ghosal (2026), [doi:10.57967/hf/8702](https://doi.org/10.57967/hf/8702), shared under [Apache 2.0](LICENSES/Apache-2.0.txt). I put each drawing next to its parts list, as in the printed manual, and did not change the contents. The saved reading of the engine mounts is from Particle 1, which read the parts list page on its own in December 2026.
 
 The code is under the [MIT licence](LICENSE).

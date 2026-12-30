@@ -16,6 +16,7 @@ const config: NextConfig = {
   outputFileTracingIncludes: {
     // The image library. Its files for this system are loaded in a way that the build can miss.
     "/api/*": ["node_modules/@img/**/*"],
+    "/api/part": ["data/manuals.json"],
     "/api/ask": [
       "data/manuals.json",
       // The engine for the search model picks its files as it starts, so the build cannot find them.

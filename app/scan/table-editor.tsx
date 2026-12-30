@@ -9,8 +9,10 @@ export function TableEditor(props: {
   doubt: (row: Row) => string | null;
   onEdit: (rowId: number, column: number, value: string) => void;
   onApprove: (rowId: number) => void;
+  /** Look a part number up in the manuals. */
+  onFind: (number: string) => void;
 }) {
-  const { table, doubt, onEdit, onApprove } = props;
+  const { table, doubt, onEdit, onApprove, onFind } = props;
   const [all, setAll] = useState(false);
   const names = table.columns.map((column, i) => column.name || `Column ${i + 1}`);
   const every = table.columns.map((_, i) => i);
@@ -48,6 +50,9 @@ export function TableEditor(props: {
                         aria-label={`${names[i]}, row ${r + 1}`}
                         onChange={(event) => onEdit(row.id, i, event.target.value)}
                       />
+                      {table.columns[i]!.role === "part_number" && row.cells[i]?.trim() && (
+                        <button type="button" aria-label={`Find ${row.cells[i]} in the manuals`} onClick={() => onFind(row.cells[i]!.trim())}>Find</button>
+                      )}
                     </td>
                   ))}
                 </tr>,

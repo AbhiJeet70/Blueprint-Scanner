@@ -2,11 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { AskEvent } from "@/lib/ask";
-import { MANUALS, type Passage } from "@/lib/manuals";
+import { MANUALS, pdfLink, type Passage } from "@/lib/manuals";
 import { readLines } from "@/lib/read-lines";
 
-const FILES =
-  "https://huggingface.co/datasets/enginuity2025/enginuity-bench/blob/main/task-1-component-identification/pdfs";
 const EXAMPLES = [
   { manual: "data-2", question: "Which seals does the water pump use?" },
   { manual: "data-2", question: "How many bolts hold the engine end plates?" },
@@ -14,10 +12,10 @@ const EXAMPLES = [
 ];
 const squash = (text: string) => text.toUpperCase().replace(/[^A-Z0-9]/g, "");
 
-export function Asker({ place, live }: { place: string | null; live: boolean }) {
+export function Asker({ place, live, start }: { place: string | null; live: boolean; start: string }) {
   const ready = place !== null;
-  const [manual, setManual] = useState("data-2");
-  const [question, setQuestion] = useState("");
+  const [manual, setManual] = useState(start ? "" : "data-2");
+  const [question, setQuestion] = useState(start);
   const [asked, setAsked] = useState("");
   const [working, setWorking] = useState(false);
   const [events, setEvents] = useState<AskEvent[]>([]);
@@ -64,7 +62,7 @@ export function Asker({ place, live }: { place: string | null; live: boolean }) 
         <div className="intro">
           <h1>Ask the manuals</h1>
           <p>
-            Search 21,000 parts from four public US Army truck manuals. Ask in your own words, or type a part number.
+            Search 21,000 parts in four truck manuals that the US Army has released to the public. Ask in your own words, or type a part number.
           </p>
         </div>
         <div className="card">
@@ -182,7 +180,7 @@ function Source({ passage, used, exact, open }: { passage: Passage; used: boolea
         </table>
       </div>
       <p className="from">
-        {manual.number}. <a href={`${FILES}/${manual.id}.pdf`}>Open the full manual</a>
+        {manual.number}. <a href={pdfLink(manual.id)}>Open the full manual</a>
       </p>
     </details>
   );

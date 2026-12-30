@@ -2,8 +2,8 @@ import { describe, expect, test } from "vitest";
 import { differsFromTable, checkTable } from "../lib/checks.ts";
 import { toCsv } from "../lib/csv.ts";
 import { parseLocations, parseTable } from "../lib/parse.ts";
-import practice from "../lib/practice-tables.json";
-import saved from "../lib/saved-pump-parts.json";
+import practice from "./fixtures/practice-tables.json";
+import saved from "./fixtures/pump-parts.json";
 import type { Role, Table } from "../lib/types.ts";
 
 const table = (roles: Role[], rows: string[][]): Table => ({

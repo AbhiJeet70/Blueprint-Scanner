@@ -1,26 +1,33 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import practice from "@/lib/practice-tables.json";
+import saved from "@/lib/saved-engine-mounts.json";
 import type { Table } from "@/lib/types";
 import { at } from "./sheet";
 
-const tables = practice as Table[];
-const parts = tables.find(({ title }) => title === "Parts list")!;
-const part = parts.columns.findIndex(({ role }) => role === "part_number");
-const quantity = parts.columns.findIndex(({ role }) => role === "quantity");
+const table = saved.tables[0] as Table;
+const column = (name: string) => table.columns.findIndex((candidate) => candidate.name === name);
+const COLUMNS = [
+  { name: "Item", index: column("ITEM NO") },
+  { name: "Supplier", index: column("CAGEC") },
+  { name: "Part number", index: column("PART NUMBER") },
+  { name: "Qty", index: column("QTY") },
+];
+/** The row the checks questioned, because its supplier code has a letter in it. */
+const ODD = table.rows.find(({ cells }) => cells[COLUMNS[1]!.index] === "7X677")!.id;
 
 /** What the window shows, and for how long. The movement inside each stage is CSS. */
 const STAGES = [
-  { status: "Asking", time: 2200 },
-  { status: "Reading the page", time: 2600 },
-  { status: "Found 3 tables", time: 1900 },
-  { status: "Copying the rows", time: 2200 },
-  { status: "1 row to check", time: 5200 },
+  { look: "drawing", status: "Asking", time: 2600 },
+  { look: "reading", status: "Reading the page", time: 2600 },
+  { look: "found", status: `Found ${table.rows.length} parts`, time: 1300 },
+  { look: "found filled", status: "Copying the rows", time: 2600 },
+  { look: "found filled zoomed flagged", status: "1 row looks odd", time: 3200 },
+  { look: "found filled zoomed settled", status: "Checked again: it’s right", time: 4200 },
 ];
 const LAST = STAGES.length - 1;
 
-/** A recorded example of a scan on the practice drawing. It calls no AI. */
+/** A replay of a real reading of a public manual page. It calls no AI. */
 export function Replay() {
   const [stage, setStage] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -48,17 +55,16 @@ export function Replay() {
     return () => clearTimeout(timer);
   }, [stage, running]);
 
-  const now = still ? LAST : stage;
-  const state = ["", "reading", "found", "filled", "filled flagged"][now];
+  const { look, status } = STAGES[still ? LAST : stage]!;
   return (
-    <figure ref={frame} className={`window replay ${state} ${running || still ? "" : "held"}`}>
+    <figure ref={frame} className={`replay ${look} ${running || still ? "" : "held"}`}>
       <p className="hidden">
-        Example: someone asks for part numbers and quantities. The app finds three tables on the drawing, copies the
-        parts list and flags the gasket, because no quantity was read.
+        Example: a manual is open at a drawing of Humvee engine mounts and its parts list. The app reads the list and copies all {table.rows.length} rows. One supplier
+        code looks odd, so the AI zooms in and confirms that it is right.
       </p>
       <div className="request">
-        <p className="typed" aria-hidden="true">Part numbers and quantities</p>
-        <p className="state" aria-hidden="true">{STAGES[now]!.status}</p>
+        <p className="typed" aria-hidden="true">Every part on this page</p>
+        <p className="state" aria-hidden="true">{status}</p>
         {!still && (
           <button type="button" onClick={() => setPaused(!paused)}>{paused ? "Play" : "Pause"}</button>
         )}
@@ -67,17 +73,17 @@ export function Replay() {
         <div className="camera">
           <div className="move">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/samples/practice-drawing.png" alt="" width={3000} height={2100} />
-            {tables.map(({ id, box }, i) => box && <i key={id} className="find" style={{ ...at(box), transitionDelay: `${i * 350}ms` }} />)}
+            <img src="/samples/engine-mounts.png" alt="" width={3400} height={2200} />
+            <i className="find" style={at(table.box!)} />
           </div>
         </div>
         <div className="copied">
           <table>
+            <thead><tr>{COLUMNS.map(({ name }) => <th key={name}>{name}</th>)}</tr></thead>
             <tbody>
-              {parts.rows.map(({ id, cells }, i) => (
-                <tr key={id} className={cells[quantity] ? undefined : "blank"} style={{ transitionDelay: `${i * 170}ms` }}>
-                  <td>{cells[part]}</td>
-                  <td>{cells[quantity] || "none read"}</td>
+              {table.rows.map(({ id, cells }, i) => (
+                <tr key={id} className={id === ODD ? "odd" : undefined} style={{ transitionDelay: `${i * 110}ms` }}>
+                  {COLUMNS.map(({ name, index }) => <td key={name}>{cells[index]}</td>)}
                 </tr>
               ))}
             </tbody>

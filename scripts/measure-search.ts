@@ -1,7 +1,7 @@
 /** Counts how often the right page is found for the public questions in data-raw/qa_dataset.json. */
 import { readFileSync } from "node:fs";
 import { embedQuestion } from "../lib/embed.ts";
-import { loadPassages } from "../lib/library.ts";
+import { loadPassages } from "../lib/pages.ts";
 import { createSearch } from "../lib/search.ts";
 import { hasUpstash, local, upstash } from "../lib/store.ts";
 
