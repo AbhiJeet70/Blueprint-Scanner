@@ -1,5 +1,7 @@
 # PartsScribe
 
+**Try it:** https://partsscribe.vercel.app
+
 Give it a page from an equipment manual. AI copies the parts list into rows, then an agent zooms in on the rows that look wrong. It fixes them, confirms them or leaves them for you.
 
 You can drop, paste or choose an image. The page and its tables sit side by side, and each table has its own tab.
