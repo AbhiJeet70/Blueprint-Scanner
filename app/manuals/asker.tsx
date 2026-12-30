@@ -60,14 +60,14 @@ export function Asker({ place, live }: { place: string | null; live: boolean }) 
 
   return (
     <>
-      <div className="split">
+      <div className="search">
         <div className="intro">
           <h1>Ask the manuals</h1>
           <p>
             Search 21,000 parts from four public US Army truck manuals. Ask in your own words, or type a part number.
           </p>
         </div>
-        <div className="window">
+        <div className="card">
           {!ready && <p className="problem">The manuals are not connected yet.</p>}
           <form
             onSubmit={(event) => {
@@ -98,7 +98,7 @@ export function Asker({ place, live }: { place: string | null; live: boolean }) 
 
           {!asked && ready && (
             <div className="examples">
-              <h2>Try one of these</h2>
+              <h2 className="small">Try one of these</h2>
               {EXAMPLES.map((example) => (
                 <button
                   key={example.question}
@@ -150,10 +150,8 @@ export function Asker({ place, live }: { place: string | null; live: boolean }) 
         </section>
       )}
       <p className="credit">
-        The manuals are approved for public release. Their tables come from{" "}
-        <a href="https://huggingface.co/datasets/enginuity2025/enginuity-bench">Enginuity Bench</a> (Apache 2.0) and were
-        read by AI. Only rows whose part number is also in the PDF’s text are included, so some parts are missing.
-        {place && ` Search by meaning uses ${place}.`}
+        Parts data: <a href="https://huggingface.co/datasets/enginuity2025/enginuity-bench">Enginuity Bench</a>, Apache 2.0.
+        Some parts are missing.
       </p>
     </>
   );

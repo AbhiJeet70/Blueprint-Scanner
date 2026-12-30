@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { Demo } from "./demo";
+import { checkTables } from "@/lib/checks";
+import practice from "@/lib/practice-tables.json";
+import saved from "@/lib/saved-pump-parts.json";
+import type { Table } from "@/lib/types";
 import { Header } from "./header";
 import { Replay } from "./replay";
 
@@ -12,115 +15,139 @@ const REQUESTS = [
   "Who approved it",
   "The serial number",
 ];
+const STEPS = [
+  { title: "Choose a page", text: "Upload a drawing, scan or photo. Then say what you need from it, in your own words." },
+  { title: "The AI reads and checks", text: "It copies every table, then looks again at blanks, gaps and numbers that seem wrong." },
+  { title: "Correct it and download", text: "See which rows need a look, fix any cell and open the table in Excel." },
+];
+const REASONS = [
+  {
+    title: "Checks its own work",
+    text: "Plain rules test every row. An agent then zooms in on the ones that fail and reads them again.",
+  },
+  {
+    title: "Shows where it looked",
+    text: "Each table is marked on your page, and each value you ask for points to the spot it came from.",
+  },
+  {
+    title: "Leaves the last word to you",
+    text: "When the AI changes a cell, you see the old value, the new value and the reason.",
+  },
+];
+
+const drawing = practice as Table[];
+const problems = checkTables(drawing);
+const rows = drawing.flatMap((table) => table.rows);
+const unsure = rows.filter((row) => problems.some((problem) => problem.rowId === row.id));
+const pump = (saved as Table[])[0]!;
 
 export default function Home() {
   return (
     <>
       <Header />
       <main className="home">
-        <section className="split hero">
-          <div>
-            <h1>Get the tables <span className="measured">out of a drawing.</span></h1>
+        <section className="hero">
+          <h1>Get the tables <br /><span className="measured">out of a drawing.</span></h1>
+          <div className="pitch">
+            <p>Upload a drawing, scan or photo and say what you need. You get rows you can check, correct and open in Excel.</p>
             <p>
-              Upload a drawing, scan or photo and say what you need. You get rows you can check, correct and open in
-              Excel.
-            </p>
-            <p className="actions">
-              <Link className="button main" href="/scan">Try it free</Link>
-              <Link className="button" href="/scan?example=1">Open a saved example</Link>
+              <Link className="button main" href="/scan">Start scanning free</Link>
+              <Link className="button" href="/scan?example=1">See an example</Link>
             </p>
           </div>
           <Replay />
         </section>
 
-        <section className="requests" aria-labelledby="requests">
-          <h2 id="requests">Ask for what you need</h2>
-          <div className="belt">
-            {[false, true].map((copy) => (
-              <ul key={String(copy)} aria-hidden={copy || undefined}>
-                {REQUESTS.map((text) => (
-                  <li key={text}>
-                    <Link href={`/scan?need=${encodeURIComponent(text)}`} prefetch={false} tabIndex={copy ? -1 : undefined}>{text}</Link>
-                  </li>
+        <section>
+          <h2 className="rise">Ask for what you need</h2>
+          <ul className="ideas-list rise">
+            {REQUESTS.map((text) => (
+              <li key={text}><Link href={`/scan?need=${encodeURIComponent(text)}`} prefetch={false}>{text}</Link></li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="raised">
+          <div className="aside rise">
+            <h2>Know which rows to check</h2>
+            <p>Each bar is a row from the example drawing. {rows.length - unsure.length} of {rows.length} passed every check.</p>
+          </div>
+          <div className="tally rise">
+            {drawing.map((table) => (
+              <div key={table.id}>
+                <ul aria-hidden="true">
+                  {table.rows.map((row) => <li key={row.id} className={unsure.includes(row) ? "off" : undefined} />)}
+                </ul>
+                <h3>{table.title}, {table.rows.length} rows</h3>
+                {table.rows.filter((row) => unsure.includes(row)).map((row) => (
+                  <p key={row.id} className="off-note">
+                    {row.cells[1]}: {problems.filter((problem) => problem.rowId === row.id).map((problem) => problem.message).join(" ")}
+                  </p>
                 ))}
-              </ul>
+              </div>
             ))}
           </div>
         </section>
 
-        <section className="result">
-          <div className="intro rise">
-            <h2>What you walk away with</h2>
-            <p>Every table on the page, copied into rows. Pick one on the drawing to see its rows beside it.</p>
-          </div>
-          <Demo />
-        </section>
-
-        <section className="how" id="how">
+        <section id="how">
           <h2 className="rise">How it works</h2>
-          <ol>
-            <li className="rise">
-              <h3>Read</h3>
-              <p>The AI looks at the whole page and copies every table, wherever it sits.</p>
-            </li>
-            <li className="rise">
-              <h3>Enlarge</h3>
-              <p>Small tables are cut from the full-size image and read again, so small print stays sharp.</p>
-            </li>
-            <li className="rise">
-              <h3>Check</h3>
-              <p>Plain rules look for blanks, gaps, repeats and letters where numbers belong.</p>
-            </li>
-            <li className="rise">
-              <h3>Look again</h3>
-              <p>An agent zooms in on flagged rows. It can fix a cell, confirm the row or ask you.</p>
-            </li>
-            <li className="rise">
-              <h3>You decide</h3>
-              <p>Correct any cell and download the table for Excel.</p>
-            </li>
+          <ol className="route">
+            {STEPS.map(({ title, text }) => (
+              <li key={title} className="rise"><h3>{title}</h3><p>{text}</p></li>
+            ))}
           </ol>
         </section>
 
-        <section className="split doubt">
-          <div className="rise">
-            <h2>It tells you where to look</h2>
-            <p>
-              The gasket on this drawing has no quantity. The checks flag it, so you can decide what it should be. When
-              the agent changes a cell, you see the old value, the new value and the reason.
-            </p>
-            <p>
-              A wrong number that looks normal can still get through. Compare important values with the page.
-            </p>
+        <section className="raised">
+          <div className="aside rise">
+            <h2>See a full result</h2>
+            <p>A fuel pump page from a public truck manual.</p>
+            <Link className="button" href="/scan?example=1">See all {pump.rows.length} rows</Link>
           </div>
-          <div className="window closeup rise">
-            <div className="crop" role="img" aria-label="Close view of the parts list, where the gasket has no quantity" />
-            <p><strong>Item 6</strong> No quantity was read.</p>
+          <div className="card report rise">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/samples/pump-parts-small.webp" alt="The page that was read" loading="lazy" />
+            <div className="scroll" tabIndex={0} role="region" aria-label={pump.title}>
+              <table className="plain">
+                <thead><tr><th scope="col">Item</th><th scope="col">Part number</th><th scope="col">Description</th></tr></thead>
+                <tbody>
+                  {pump.rows.slice(0, 7).map(({ id, cells }) => (
+                    <tr key={id}><td>{cells[0]}</td><td>{cells[1]}</td><td>{cells[2]}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </section>
 
-        <section className="split library">
+        <section>
+          <h2 className="rise">What makes it different</h2>
+          <ul className="reasons">
+            {REASONS.map(({ title, text }) => (
+              <li key={title} className="rise"><h3>{title}</h3><p>{text}</p></li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="raised">
           <h2 className="rise">Look a part up in the manuals</h2>
-          <div className="rise">
-            <p>
-              Four public US Army truck manuals, 21,000 parts. Ask in your own words or type a part number. Each answer
-              shows the pages it came from, and is held back if it names a part number that isn’t on them.
-            </p>
+          <div className="aside rise">
+            <p>21,000 parts from four public US Army truck manuals. Ask in your own words, or type a part number. Every answer shows its pages.</p>
             <Link className="button" href="/manuals">Ask the manuals</Link>
           </div>
         </section>
 
         <section className="last">
-          <div className="rise">
-            <h2>Try it on a page of your own.</h2>
+          <h2>Stop retyping. <br />Start checking.</h2>
+          <div>
             <p>Three free scans a day. No account needed.</p>
-            <Link className="button main" href="/scan">Try it free</Link>
+            <Link className="button main" href="/scan">Start scanning free</Link>
           </div>
         </section>
       </main>
       <footer className="foot">
-        <p>Built by <a href="https://abhijeet70.github.io">Abhijeet Dhali</a> with LangGraph, LangChain, Hugging Face, Upstash and Next.js.</p>
-        <p>The practice drawing is made up. It is not a real product.</p>
+        <span className="brand">Blueprint Scanner</span>
+        <p>By <a href="https://abhijeet70.github.io">Abhijeet Dhali</a>. <a href="https://github.com/AbhiJeet70/Blueprint-Scanner">Code</a></p>
       </footer>
     </>
   );

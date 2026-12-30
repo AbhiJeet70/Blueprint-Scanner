@@ -208,23 +208,10 @@ export function Scanner({ live, example, wish }: { live: boolean; example: boole
 
   if (!page)
     return (
-      <div className="split start">
-        <div className="intro">
-          <h1>{need ? "Now choose a page" : "Scan an image"}</h1>
-          {need ? (
-            <p>
-              You asked for <strong>“{need}”</strong>. Choose the page to look in. You can change the request before it
-              is read.
-            </p>
-          ) : (
-            <p>Choose a drawing, scan or photo. Then say what you need from it, or leave that empty to get every table.</p>
-          )}
-          <p className="warning">
-            <strong>Don’t upload confidential pages.</strong> Images are sent to an outside AI service. Each visitor gets
-            3 free scans a day.
-          </p>
-        </div>
-        <div className="window">
+      <div className="start">
+        <div className="card">
+          <h1>Start your scan</h1>
+          {need ? <p>Choose the page to look in for <strong>“{need}”</strong>.</p> : <p>Choose a page. Next, you can say what you need from it.</p>}
           {alert}
           <div className={dragging ? "drop over" : "drop"} {...drop}>
             <p className="big">Drop an image here</p>
@@ -232,7 +219,8 @@ export function Scanner({ live, example, wish }: { live: boolean; example: boole
             <button type="button" className="main" onClick={() => picker.current?.click()}>Choose an image</button>
             {input}
           </div>
-          <h2>Or start with one of these</h2>
+          <p className="warning">Don’t upload confidential pages. They are sent to an outside AI service. You get 3 free scans a day.</p>
+          <h2 className="small">Or try one of these</h2>
           <div className="samples">
             <button type="button" onClick={openSaved}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -246,9 +234,7 @@ export function Scanner({ live, example, wish }: { live: boolean; example: boole
             </button>
           </div>
           <p className="credit">
-            The manual page is from{" "}
-            <a href="https://huggingface.co/datasets/enginuity2025/enginuity-bench">Enginuity Bench</a>, shared under
-            Apache 2.0.
+            Manual page: <a href="https://huggingface.co/datasets/enginuity2025/enginuity-bench">Enginuity Bench</a>, Apache 2.0.
           </p>
         </div>
       </div>

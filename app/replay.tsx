@@ -56,9 +56,12 @@ export function Replay() {
         Example: someone asks for part numbers and quantities. The app finds three tables on the drawing, copies the
         parts list and flags the gasket, because no quantity was read.
       </p>
-      <div className="request" aria-hidden="true">
-        <span className="typed">Part numbers and quantities</span>
-        <span className="state">{STAGES[now]!.status}</span>
+      <div className="request">
+        <p className="typed" aria-hidden="true">Part numbers and quantities</p>
+        <p className="state" aria-hidden="true">{STAGES[now]!.status}</p>
+        {!still && (
+          <button type="button" onClick={() => setPaused(!paused)}>{paused ? "Play" : "Pause"}</button>
+        )}
       </div>
       <div className="stage" aria-hidden="true">
         <div className="camera">
@@ -68,26 +71,19 @@ export function Replay() {
             {tables.map(({ id, box }, i) => box && <i key={id} className="find" style={{ ...at(box), transitionDelay: `${i * 350}ms` }} />)}
           </div>
         </div>
-        <div className="rows">
-          <table className="plain">
-            <thead><tr><th>{parts.columns[part]!.name}</th><th>{parts.columns[quantity]!.name}</th></tr></thead>
+        <div className="copied">
+          <table>
             <tbody>
               {parts.rows.map(({ id, cells }, i) => (
                 <tr key={id} className={cells[quantity] ? undefined : "blank"} style={{ transitionDelay: `${i * 170}ms` }}>
-                  <td className="part_number">{cells[part]}</td>
-                  <td>{cells[quantity] || <em>None read</em>}</td>
+                  <td>{cells[part]}</td>
+                  <td>{cells[quantity] || "none read"}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       </div>
-      <figcaption>
-        <span>An example on a made-up drawing, not a live scan.</span>
-        {!still && (
-          <button type="button" onClick={() => setPaused(!paused)}>{paused ? "Play" : "Pause"}</button>
-        )}
-      </figcaption>
     </figure>
   );
 }
