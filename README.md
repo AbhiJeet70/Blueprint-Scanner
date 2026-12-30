@@ -94,6 +94,16 @@ Not always. An AI model, Claude Sonnet 4.5, wrote the answers in Enginuity Bench
 
 The 104 corrected rows are in [`results/key-fixes.json`](results/key-fixes.json). Readings are scored both with the published answers and with the corrected ones. The page wins even where the manual itself has a typing mistake. I did not check every quantity or any description, so a few mistakes may be left.
 
+### How it is scored
+
+The scoring is in Python: [`evaluation/score.py`](evaluation/score.py). A row is right only if its item number, part number and quantity all match the page. Each accuracy comes with a 95% margin, found by drawing whole tables again at random 10,000 times, because rows on the same page tend to go wrong together. The simple call and the agent are compared on the same tables. Until all 52 are read, the report says that its numbers are not final.
+
+```
+python evaluation/score.py
+pip install pytest
+python -m pytest evaluation
+```
+
 ## Run it
 
 You need Node.js 22 or newer.
@@ -156,7 +166,7 @@ To try accounts without any outside service, run `node scripts/local-accounts.ts
 
 ## Sources
 
-The manuals are TM 9-2320-280-24P, TM 9-2320-360-24P, TM 9-2320-272-24P-1 and TM 9-2320-283-24P, all marked "Approved for public release; distribution is unlimited". Their tables come from Enginuity Bench, where an AI read them. I corrected the rows listed in `results/key-fixes.json`, moved quantities that were one column too early, and then kept a row only if its part number is also in the PDF's own text.
+The manuals are TM 9-2320-280-24P, TM 9-2320-360-24P, TM 9-2320-272-24P-1 and TM 9-2320-283-24P, all marked "Approved for public release; distribution is unlimited". Their tables come from Enginuity Bench, where an AI read them. I corrected the rows listed in `results/key-fixes.json`, moved quantities that were one column too early, and then kept a row only if its part number is also in the PDF's own text. `results/answer-key.csv` holds the published answers for 58 tables: 52 for the accuracy test and 6 for practice.
 
 The two images in `public/samples/` are from Enginuity Bench, by Kumar, Motiyani, Kasturi, Seefried, Movva and Ghosal (2026), [doi:10.57967/hf/8702](https://doi.org/10.57967/hf/8702), shared under [Apache 2.0](LICENSES/Apache-2.0.txt). I put each drawing next to its parts list, as in the printed manual, and did not change the contents. The saved reading of the engine mounts is from Particle 1, which read the parts list page on its own in December 2026.
 
