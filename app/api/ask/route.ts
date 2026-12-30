@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ask } from "@/lib/ask";
-import { beforeCutoff, fail, isOwnPage, streamLines } from "@/lib/http";
+import { beforeCutoff, fail, isOwnPage, refundFaults, streamLines } from "@/lib/http";
 import { manualSearch, searchPlace } from "@/lib/library";
 import { useOne } from "@/lib/limit";
 import { MANUALS } from "@/lib/manuals";
@@ -20,8 +20,8 @@ export async function POST(request: Request) {
   const input = body.safeParse(await request.json().catch(() => null));
   if (!input.success) return fail(400, "Please ask a question of 3 to 300 characters.");
   const { question, manual } = input.data;
-  const used = await useOne(request, "question");
-  if (used) return fail(429, used);
+  const { refused, giveBack } = await useOne(request, "question");
+  if (refused) return fail(429, refused);
   const write = isLive() ? openRouterModels(beforeCutoff(request)).read : null;
-  return streamLines(ask(question, manual, manualSearch(), write));
+  return streamLines(refundFaults(ask(question, manual, manualSearch(), write), request, giveBack));
 }

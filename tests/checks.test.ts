@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { checkTable } from "../lib/checks.ts";
+import { differsFromTable, checkTable } from "../lib/checks.ts";
 import { toCsv } from "../lib/csv.ts";
 import { parseLocations, parseTable } from "../lib/parse.ts";
 import practice from "../lib/practice-tables.json";
@@ -84,4 +84,13 @@ test("headings inside a table and starred item numbers are not flagged", () => {
   const rows = [["", "", "GROUP 0100 ENGINE", ""], ["6", "A-6", "NUT", "1"], ["* 7", "A-7", "PIN", "2"], ["8", "A-8", "CAP", "1"], ["9", "", "BOLT", ""]];
   const flags = checkTable({ id: 1, title: "", box: null, columns, rows: rows.map((cells, i) => ({ id: i + 1, cells })) });
   expect([...new Set(flags.map((flag) => flag.rowId))]).toEqual([5]);
+});
+
+test("a value copied from a table is compared with that table", () => {
+  const box = { left: 0, top: 0, right: 500, bottom: 500 };
+  const table = { id: 1, title: "", box, columns: [{ name: "PART", role: "part_number" as const }], rows: [{ id: 1, cells: ["BX-44 10"] }] };
+  const fact = (value: string, left: number) => ({ name: "", value, box: { left, top: 10, right: left + 20, bottom: 20 } });
+  expect(differsFromTable(fact("bx-4410", 10), [table])).toBe(false);
+  expect(differsFromTable(fact("BX-4418", 10), [table])).toBe(true);
+  expect(differsFromTable(fact("BX-4418", 800), [table])).toBe(false);
 });

@@ -7,8 +7,9 @@ import { toCsv } from "@/lib/csv";
 import { readLines } from "@/lib/read-lines";
 import saved from "@/lib/saved-pump-parts.json";
 import { shrink } from "@/lib/shrink";
-import type { Decision, Result, Row, Step, StreamEvent, Table } from "@/lib/types";
+import { MAX_NEED, type Decision, type Result, type Row, type Step, type StreamEvent, type Table } from "@/lib/types";
 import { Sheet, Tabs } from "../sheet";
+import { NeededPanel } from "./needed";
 import { TableEditor } from "./table-editor";
 
 type Page = { name: string; src: string; blob?: Blob };
@@ -22,9 +23,11 @@ const SAVED_STEPS: Step[] = [
   { title: "Opened a saved reading", detail: "Qwen3.6-27B read this page in July 2026. The AI is not running now." },
   { title: "Checks found nothing more to look at" },
 ];
+const IDEAS = ["Part numbers and quantities", "The title, date and revision", "The total and due date"];
 const ZOOMS = [1, 1.5, 2, 3, 4];
 
-export function Scanner({ live, example }: { live: boolean; example: boolean }) {
+/** `wish` is a request picked on the home page, before there is an image. */
+export function Scanner({ live, example, wish }: { live: boolean; example: boolean; wish: string }) {
   const [page, setPage] = useState<Page | null>(example ? PUMP : null);
   const [phase, setPhase] = useState<Phase>(example ? "done" : "idle");
   const [steps, setSteps] = useState<Step[]>(example ? SAVED_STEPS : []);
@@ -33,6 +36,10 @@ export function Scanner({ live, example }: { live: boolean; example: boolean }) 
   const [problem, setProblem] = useState("");
   const [active, setActive] = useState<number | null>(example ? 1 : null);
   const [zoom, setZoom] = useState(0);
+  const [need, setNeed] = useState(wish);
+  /** The request that the result on screen answers. */
+  const [asked, setAsked] = useState("");
+  const [fact, setFact] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
   const job = useRef<AbortController | null>(null);
   const picker = useRef<HTMLInputElement>(null);
@@ -57,6 +64,8 @@ export function Scanner({ live, example }: { live: boolean; example: boolean }) 
     job.current?.abort();
     setPage(next);
     setActive(null);
+    setFact(null);
+    setAsked("");
     setZoom(0);
     setPhase("idle");
     setSteps([]);
@@ -86,7 +95,9 @@ export function Scanner({ live, example }: { live: boolean; example: boolean }) 
   async function scan() {
     if (!page) return;
     const current = page;
+    const request = need.trim();
     open(current);
+    setAsked(request);
     const control = new AbortController();
     job.current = control;
     setPhase("working");
@@ -95,6 +106,7 @@ export function Scanner({ live, example }: { live: boolean; example: boolean }) 
       const blob = current.blob ?? (await (await fetch(current.src, { signal: control.signal })).blob());
       const body = new FormData();
       body.append("image", blob, "page");
+      if (request) body.append("need", request);
       const response = await fetch("/api/read", { method: "POST", body, signal: control.signal });
       for await (const event of readLines<StreamEvent>(response, "The page could not be read. Please try again.")) {
         if (control.signal.aborted) return;
@@ -103,7 +115,7 @@ export function Scanner({ live, example }: { live: boolean; example: boolean }) 
         else {
           finished = true;
           setResult(event.result);
-          setActive(event.result.tables[0]?.id ?? null);
+          setActive(event.result.needed?.tables[0]?.id ?? event.result.tables[0]?.id ?? null);
         }
       }
       if (!finished) throw new Error("The connection closed before the page was finished. Please try again.");
@@ -128,6 +140,11 @@ export function Scanner({ live, example }: { live: boolean; example: boolean }) 
       ),
     }));
     setResult({ ...result, tables, issues: checkTables(tables) });
+  }
+
+  function pick(next: number | null) {
+    flushSync(() => setFact(next));
+    document.getElementById("point")?.scrollIntoView({ block: "center", inline: "center" });
   }
 
   const approve = (rowId: number) => setApproved((all) => new Set(all).add(rowId));
@@ -191,34 +208,49 @@ export function Scanner({ live, example }: { live: boolean; example: boolean }) 
 
   if (!page)
     return (
-      <div className="start">
-        <h1>Scan an image</h1>
-        {alert}
-        <div className={dragging ? "drop over" : "drop"} {...drop}>
-          <p className="big">Drop an image here</p>
-          <p>You can also paste one. PNG, JPEG or WebP.</p>
-          <button type="button" className="main" onClick={() => picker.current?.click()}>Choose an image</button>
-          {input}
+      <div className="split start">
+        <div className="intro">
+          <h1>{need ? "Now choose a page" : "Scan an image"}</h1>
+          {need ? (
+            <p>
+              You asked for <strong>“{need}”</strong>. Choose the page to look in. You can change the request before it
+              is read.
+            </p>
+          ) : (
+            <p>Choose a drawing, scan or photo. Then say what you need from it, or leave that empty to get every table.</p>
+          )}
+          <p className="warning">
+            <strong>Don’t upload confidential pages.</strong> Images are sent to an outside AI service. Each visitor gets
+            3 free scans a day.
+          </p>
         </div>
-        <p className="warning">Don’t upload confidential pages. Images are sent to an outside AI service. Each visitor gets 3 free scans a day.</p>
-        <h2>Or start with one of these</h2>
-        <div className="samples">
-          <button type="button" onClick={openSaved}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/samples/pump-parts-small.webp" alt="" />
-            <span><strong>{PUMP.name}</strong>44 parts from a public manual, read earlier by AI. Opens at once.</span>
-          </button>
-          <button type="button" onClick={() => open(DRAWING)}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/samples/practice-drawing-small.webp" alt="" />
-            <span><strong>{DRAWING.name}</strong>A made-up drawing with three tables, for trying a live reading.</span>
-          </button>
+        <div className="window">
+          {alert}
+          <div className={dragging ? "drop over" : "drop"} {...drop}>
+            <p className="big">Drop an image here</p>
+            <p>You can also paste one. PNG, JPEG or WebP.</p>
+            <button type="button" className="main" onClick={() => picker.current?.click()}>Choose an image</button>
+            {input}
+          </div>
+          <h2>Or start with one of these</h2>
+          <div className="samples">
+            <button type="button" onClick={openSaved}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/samples/pump-parts-small.webp" alt="" />
+              <span><strong>{PUMP.name}</strong>44 parts from a public manual, read earlier by AI. Opens at once.</span>
+            </button>
+            <button type="button" onClick={() => open(DRAWING)}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/samples/practice-drawing-small.webp" alt="" />
+              <span><strong>{DRAWING.name}</strong>A made-up drawing with three tables, for trying a live reading.</span>
+            </button>
+          </div>
+          <p className="credit">
+            The manual page is from{" "}
+            <a href="https://huggingface.co/datasets/enginuity2025/enginuity-bench">Enginuity Bench</a>, shared under
+            Apache 2.0.
+          </p>
         </div>
-        <p className="credit">
-          The manual page is from{" "}
-          <a href="https://huggingface.co/datasets/enginuity2025/enginuity-bench">Enginuity Bench</a>, shared under
-          Apache 2.0.
-        </p>
       </div>
     );
 
@@ -236,7 +268,7 @@ export function Scanner({ live, example }: { live: boolean; example: boolean }) 
         </div>
         <div className={phase === "working" ? "canvas working" : "canvas"} tabIndex={0} role="region" aria-label="Page, scrollable">
           <div style={{ width: `${ZOOMS[zoom]! * 100}%` }}>
-            <Sheet src={page.src} alt={page.name} tables={result.tables} active={active} onPick={setActive} />
+            <Sheet src={page.src} alt={page.name} tables={result.tables} active={active} onPick={setActive} point={fact === null ? null : result.needed?.facts[fact]?.box} />
           </div>
         </div>
       </section>
@@ -248,22 +280,43 @@ export function Scanner({ live, example }: { live: boolean; example: boolean }) 
             {phase === "idle" && !problem && "Ready to read."}
             {phase === "done" &&
               (result.tables.length === 0
-                ? "No tables were found. Try a sharper image, or crop it to the table."
+                ? result.needed?.facts.length ? "This page has no tables." : "No tables were found. Try a sharper image, or crop it to the table."
                 : waiting
                   ? `${waiting} ${waiting === 1 ? "row needs" : "rows need"} a look`
                   : "No rows are flagged. Compare the values with the page before you rely on them.")}
           </div>
           {phase === "done" && waiting > 0 && <button type="button" onClick={next}>Show me</button>}
-          {phase === "working" ? (
-            <button type="button" onClick={stop}>Stop</button>
-          ) : (
-            live && (
-              <button type="button" className={phase === "done" ? undefined : "main"} onClick={scan}>
-                {phase === "done" ? "Read again" : "Find and read the tables"}
-              </button>
-            )
-          )}
+          {phase === "working" && <button type="button" onClick={stop}>Stop</button>}
         </div>
+        {live && phase !== "working" && (
+          <form
+            className="need"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void scan();
+            }}
+          >
+            <label>
+              What do you need from this page? <span>Optional</span>
+              <input
+                value={need}
+                maxLength={MAX_NEED}
+                placeholder="Leave empty to get every table"
+                onChange={(event) => setNeed(event.target.value)}
+              />
+            </label>
+            <button type="submit" className={phase === "done" ? undefined : "main"}>
+              {phase === "done" ? "Read again" : "Read the page"}
+            </button>
+            {phase === "idle" && (
+              <div className="ideas" role="group" aria-label="Examples">
+                {IDEAS.map((idea) => (
+                  <button key={idea} type="button" onClick={() => setNeed(idea)}>{idea}</button>
+                ))}
+              </div>
+            )}
+          </form>
+        )}
         {alert}
         {!live && phase === "idle" && (
           <div className="offline">
@@ -272,10 +325,21 @@ export function Scanner({ live, example }: { live: boolean; example: boolean }) 
           </div>
         )}
 
+        {phase === "done" && asked && (
+          <NeededPanel need={asked} needed={result.needed} tables={result.tables} picked={fact} onPick={pick} />
+        )}
+
         {shown && (
           <div className="paper">
             <Tabs tables={result.tables} active={active} counts={counts} onPick={setActive} />
-            <TableEditor key={shown.id} table={shown} doubt={doubt} onEdit={edit} onApprove={approve} />
+            <TableEditor
+              key={shown.id}
+              table={shown}
+              wanted={result.needed?.tables.find(({ id }) => id === shown.id)?.columns}
+              doubt={doubt}
+              onEdit={edit}
+              onApprove={approve}
+            />
           </div>
         )}
 

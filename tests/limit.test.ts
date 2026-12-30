@@ -1,8 +1,11 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { DAILY, memoryCounter, network, useOne } from "../lib/limit.ts";
+import { refundFaults } from "../lib/http.ts";
+import { DAILY, memoryCounter, network, useOne as pass, type Counter, type Use } from "../lib/limit.ts";
 
 const from = (address?: string) =>
   new Request("https://example.com", { headers: address ? { "x-vercel-forwarded-for": address } : {} });
+const useOne = async (request: Request, use: Use, counter?: Counter, now?: Date) =>
+  (await pass(request, use, counter, now)).refused;
 const today = new Date("2026-12-30T12:00:00Z");
 afterEach(() => vi.restoreAllMocks());
 
@@ -40,4 +43,21 @@ test("there is no limit on a developer's own computer", async () => {
   const counter = vi.fn(memoryCounter());
   expect(await useOne(from(), "scan", counter, today)).toBeNull();
   expect(counter).not.toHaveBeenCalled();
+});
+
+test("a scan that the AI service failed is given back, and other scans are not", async () => {
+  const counter = memoryCounter();
+  type Event = { type: string; refund?: boolean };
+  async function scan(last: Event) {
+    const request = from("203.0.113.7");
+    const { refused, giveBack } = await pass(request, "scan", counter, today);
+    async function* events(): AsyncGenerator<Event> {
+      yield last;
+    }
+    if (!refused) for await (const _ of refundFaults(events(), request, giveBack));
+    return refused;
+  }
+  for (let i = 0; i < 5; i++) expect(await scan({ type: "error", refund: true })).toBeNull();
+  for (let i = 0; i < DAILY.scan; i++) expect(await scan(i ? { type: "result" } : { type: "error" })).toBeNull();
+  expect(await scan({ type: "result" })).toContain("free scans");
 });

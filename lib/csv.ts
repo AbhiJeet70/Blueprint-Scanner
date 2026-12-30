@@ -6,7 +6,11 @@ function cell(value: string): string {
   return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 }
 
-export function toCsv(table: Table): string {
-  const lines = [table.columns.map((column) => column.name), ...table.rows.map((row) => row.cells)];
+/** `only` holds the positions of the columns to include. */
+export function toCsv(table: Table, only = table.columns.map((_, i) => i)): string {
+  const lines = [
+    only.map((i) => table.columns[i]!.name),
+    ...table.rows.map((row) => only.map((i) => row.cells[i] ?? "")),
+  ];
   return lines.map((line) => line.map(cell).join(",")).join("\r\n") + "\r\n";
 }

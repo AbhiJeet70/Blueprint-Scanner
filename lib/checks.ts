@@ -1,4 +1,4 @@
-import type { Issue, Table } from "./types.ts";
+import type { Fact, Issue, Table } from "./types.ts";
 
 /** Quantities that parts lists print as letters: V = varies, AR = as required. */
 const LETTER_QUANTITIES = new Set(["V", "AR", "A/R"]);
@@ -89,3 +89,12 @@ export function checkTable(table: Table): Issue[] {
 }
 
 export const checkTables = (tables: Table[]) => tables.flatMap(checkTable);
+
+/** Does a value that was copied from inside a table differ from the table as it was read? */
+export function differsFromTable({ value, box }: Fact, tables: Table[]): boolean {
+  if (!box) return false;
+  const [x, y] = [(box.left + box.right) / 2, (box.top + box.bottom) / 2];
+  const table = tables.find((t) => t.box && x > t.box.left && x < t.box.right && y > t.box.top && y < t.box.bottom);
+  const tidy = (text: string) => text.toUpperCase().replace(/\s+/g, "");
+  return Boolean(table) && !table!.rows.some(({ cells }) => tidy(cells.join("")).includes(tidy(value)));
+}

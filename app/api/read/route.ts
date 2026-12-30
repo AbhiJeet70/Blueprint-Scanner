@@ -1,9 +1,10 @@
-import { beforeCutoff, fail, isOwnPage, streamLines } from "@/lib/http";
+import { beforeCutoff, fail, isOwnPage, refundFaults, streamLines } from "@/lib/http";
 import { MAX_UPLOAD_BYTES, prepareImage } from "@/lib/image";
 import { useOne } from "@/lib/limit";
 import { isLive, openRouterModels } from "@/lib/model";
 import { readOnce } from "@/lib/once";
 import { run } from "@/lib/run";
+import { MAX_NEED } from "@/lib/types";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -15,8 +16,12 @@ export async function POST(request: Request) {
     return fail(413, "The image must be smaller than 4 MB.");
 
   let image: Buffer;
+  let need: string;
   try {
-    const file = (await request.formData()).get("image");
+    const form = await request.formData();
+    need = String(form.get("need") ?? "").replace(/\s+/g, " ").trim();
+    if (need.length > MAX_NEED) return fail(400, `Please use at most ${MAX_NEED} characters to say what you need.`);
+    const file = form.get("image");
     if (!(file instanceof File)) return fail(400, "Please choose an image.");
     image = await prepareImage(Buffer.from(await file.arrayBuffer()));
   } catch (error) {
@@ -25,12 +30,12 @@ export async function POST(request: Request) {
   }
 
   // Counted only once the image is known to be good.
-  const used = await useOne(request, "scan");
-  if (used) return fail(429, used);
+  const { refused, giveBack } = await useOne(request, "scan");
+  if (refused) return fail(429, refused);
 
   const models = openRouterModels(beforeCutoff(request));
   // Only for scripts/measure-agent.ts, on a developer's own computer.
   if (process.env.NODE_ENV === "development" && request.headers.get("x-read") === "once")
     return streamLines(readOnce(image, models));
-  return streamLines(run(image, models));
+  return streamLines(refundFaults(run(image, models, need), request, giveBack));
 }

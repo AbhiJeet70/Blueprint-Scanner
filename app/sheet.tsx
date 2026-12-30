@@ -1,4 +1,11 @@
-import type { Table } from "@/lib/types";
+import type { Box, Table } from "@/lib/types";
+
+export const at = (box: Box) => ({
+  left: `${box.left / 10}%`,
+  top: `${box.top / 10}%`,
+  width: `${(box.right - box.left) / 10}%`,
+  height: `${(box.bottom - box.top) / 10}%`,
+});
 
 /** A page image with a numbered mark on each table that was found. */
 export function Sheet(props: {
@@ -7,6 +14,8 @@ export function Sheet(props: {
   tables: Table[];
   active: number | null;
   onPick: (id: number) => void;
+  /** One value to point at. */
+  point?: Box | null;
 }) {
   return (
     <div className="sheet">
@@ -22,17 +31,13 @@ export function Sheet(props: {
               aria-label={`Show ${title}`}
               aria-pressed={id === props.active}
               onClick={() => props.onPick(id)}
-              style={{
-                left: `${box.left / 10}%`,
-                top: `${box.top / 10}%`,
-                width: `${(box.right - box.left) / 10}%`,
-                height: `${(box.bottom - box.top) / 10}%`,
-              }}
+              style={at(box)}
             >
               <span>{index + 1}</span>
             </button>
           ),
       )}
+      {props.point && <div className="point" id="point" style={at(props.point)} />}
     </div>
   );
 }

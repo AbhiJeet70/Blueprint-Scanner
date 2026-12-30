@@ -9,7 +9,7 @@ export type AskEvent =
   | ({ type: "sources" } & Found)
   | { type: "answer"; text: string; used: number[] }
   | { type: "unsure"; message: string }
-  | { type: "error"; message: string };
+  | { type: "error"; message: string; refund?: boolean };
 
 const PROMPT = `You answer questions about vehicle parts using only the parts-list pages you are given.
 Reply with one JSON object and nothing else: {"found":true,"answer":"","pages":[1]}
@@ -115,6 +115,6 @@ export async function* ask(
     else yield { type: "answer", text: last.reply.answer, used: [...new Set(last.reply.pages)] };
   } catch (error) {
     console.error("[ask]", (error as Error)?.name, (error as { status?: number })?.status ?? "");
-    yield { type: "error", message: explain(error).replace(", or open the saved example", "") };
+    yield { type: "error", message: explain(error).replace(", or open the saved example", ""), refund: true };
   }
 }

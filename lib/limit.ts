@@ -5,16 +5,16 @@ import { Redis } from "@upstash/redis";
 export const DAILY = { scan: 3, question: 10 } as const;
 export type Use = keyof typeof DAILY;
 
-/** Adds one to a count and returns the new total. */
-export type Counter = (key: string) => Promise<number>;
+/** Adds to a count and returns the new total. */
+export type Counter = (key: string, by: 1 | -1) => Promise<number>;
 
 const hasRedis = () => Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
 
 export function memoryCounter(): Counter {
   const counts = new Map<string, number>();
-  return async (key) => {
+  return async (key, by) => {
     if (counts.size >= 10_000) counts.clear();
-    const count = (counts.get(key) ?? 0) + 1;
+    const count = (counts.get(key) ?? 0) + by;
     counts.set(key, count);
     return count;
   };
@@ -27,9 +27,9 @@ function redisCounter(): Counter {
     retry: { retries: 1 },
     signal: () => AbortSignal.timeout(3_000),
   });
-  return async (key) => {
+  return async (key, by) => {
     // The count deletes itself after a day.
-    const [count] = await redis.multi().incr(key).expire(key, 86_400).exec<[number, number]>();
+    const [count] = await redis.multi().incrby(key, by).expire(key, 86_400).exec<[number, number]>();
     return count;
   };
 }
@@ -50,11 +50,14 @@ export function network(address: string): string {
   return [...start, ...zeros, ...end].slice(0, 4).map((part) => part.replace(/^0+(?=.)/, "")).join(":");
 }
 
-/** Count one use. Returns a message if the visitor has none left today, or null if they may go on. */
-export async function useOne(request: Request, use: Use, counter?: Counter, now = new Date()): Promise<string | null> {
+/** `refused` is a message if the visitor has none left today. */
+export type Pass = { refused: string | null; giveBack: () => Promise<void> };
+
+/** Count one use before it starts, so that several at once cannot slip through. */
+export async function useOne(request: Request, use: Use, counter?: Counter, now = new Date()): Promise<Pass> {
   // Vercel sets this header itself, so a visitor cannot choose it. It is absent on a developer's computer.
   const address = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
-  if (!address) return null;
+  if (!address) return { refused: null, giveBack: async () => {} };
 
   const day = now.toISOString().slice(0, 10);
   // Only a scrambled form of the address is kept, and it changes every day.
@@ -62,15 +65,21 @@ export async function useOne(request: Request, use: Use, counter?: Counter, now 
   const visitor = createHash("sha256").update(`${secret}|${day}|${network(address)}`).digest("hex").slice(0, 32);
   const key = `${use}:${day}:${visitor}`;
 
+  let counting = counter ?? (hasRedis() ? (shared ??= redisCounter()) : inMemory);
   let count: number;
   try {
-    count = await (counter ?? (hasRedis() ? (shared ??= redisCounter()) : inMemory))(key);
+    count = await counting(key, 1);
   } catch (error) {
     console.error("[limit]", (error as Error)?.name);
-    count = await inMemory(key);
+    counting = inMemory;
+    count = await counting(key, 1);
   }
-  if (count <= DAILY[use]) return null;
-  return use === "scan"
+  const giveBack = async () => {
+    await counting(key, -1).catch(() => {});
+  };
+  if (count <= DAILY[use]) return { refused: null, giveBack };
+  const refused = use === "scan"
     ? `You have used today's ${DAILY.scan} free scans. The saved examples still work, and you can scan again tomorrow.`
     : `You have used today's ${DAILY.question} free questions. Please come back tomorrow.`;
+  return { refused, giveBack };
 }

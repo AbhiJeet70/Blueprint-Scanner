@@ -10,6 +10,18 @@ export function isOwnPage(request: Request): boolean {
 /** Stops a little before the host would, so that work already done can still be sent. */
 export const beforeCutoff = (request: Request) => AbortSignal.any([request.signal, AbortSignal.timeout(280_000)]);
 
+/** Give the visitor's use back if the AI service failed. If they left early, it still counts. */
+export async function* refundFaults<T extends { type: string; refund?: boolean }>(
+  events: AsyncGenerator<T>,
+  request: Request,
+  giveBack: () => Promise<void>,
+): AsyncGenerator<T> {
+  for await (const event of events) {
+    if (event.type === "error" && event.refund && !request.signal.aborted) await giveBack();
+    yield event;
+  }
+}
+
 /** Send events to the page as they happen, one JSON object per line. */
 export function streamLines(events: AsyncGenerator<unknown>): Response {
   const encoder = new TextEncoder();

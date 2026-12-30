@@ -60,57 +60,63 @@ export function Asker({ place, live }: { place: string | null; live: boolean }) 
 
   return (
     <>
-      <h1>Ask the manuals</h1>
-      <p className="lead">
-        Search 21,000 parts from four public US Army truck manuals. Ask in your own words, or type a part number.
-      </p>
-      {!ready && <p className="problem">The manuals are not connected yet.</p>}
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (question.trim().length >= 3) void ask(question.trim(), manual);
-        }}
-      >
-        <label>
-          Truck
-          <select value={manual} onChange={(event) => setManual(event.target.value)}>
-            {MANUALS.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-            <option value="">All four (less exact)</option>
-          </select>
-        </label>
-        <label className="question">
-          Question or part number
-          <input
-            value={question}
-            onChange={(event) => setQuestion(event.target.value)}
-            maxLength={300}
-            placeholder="Which seals does the water pump use?"
-          />
-        </label>
-        <button className="main" disabled={!ready || working || question.trim().length < 3}>
-          {working ? "Looking…" : "Ask"}
-        </button>
-      </form>
-
-      {!asked && ready && (
-        <div className="examples">
-          <h2>Try one of these</h2>
-          {EXAMPLES.map((example) => (
-            <button
-              key={example.question}
-              type="button"
-              onClick={() => {
-                setManual(example.manual);
-                setQuestion(example.question);
-                void ask(example.question, example.manual);
-              }}
-            >
-              {example.question}
-              <span>{MANUALS.find(({ id }) => id === example.manual)!.name}</span>
-            </button>
-          ))}
+      <div className="split">
+        <div className="intro">
+          <h1>Ask the manuals</h1>
+          <p>
+            Search 21,000 parts from four public US Army truck manuals. Ask in your own words, or type a part number.
+          </p>
         </div>
-      )}
+        <div className="window">
+          {!ready && <p className="problem">The manuals are not connected yet.</p>}
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (question.trim().length >= 3) void ask(question.trim(), manual);
+            }}
+          >
+            <label>
+              Truck
+              <select value={manual} onChange={(event) => setManual(event.target.value)}>
+                {MANUALS.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+                <option value="">All four (less exact)</option>
+              </select>
+            </label>
+            <label className="question">
+              Question or part number
+              <input
+                value={question}
+                onChange={(event) => setQuestion(event.target.value)}
+                maxLength={300}
+                placeholder="Which seals does the water pump use?"
+              />
+            </label>
+            <button className="main" disabled={!ready || working || question.trim().length < 3}>
+              {working ? "Looking…" : "Ask"}
+            </button>
+          </form>
+
+          {!asked && ready && (
+            <div className="examples">
+              <h2>Try one of these</h2>
+              {EXAMPLES.map((example) => (
+                <button
+                  key={example.question}
+                  type="button"
+                  onClick={() => {
+                    setManual(example.manual);
+                    setQuestion(example.question);
+                    void ask(example.question, example.manual);
+                  }}
+                >
+                  {example.question}
+                  <span>{MANUALS.find(({ id }) => id === example.manual)!.name}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
 
       <div aria-live="polite">
         {problem && <p className="problem">{problem}</p>}

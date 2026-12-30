@@ -1,18 +1,26 @@
+import { useState } from "react";
 import type { Row, Table } from "@/lib/types";
 import { toCsv } from "@/lib/csv";
 
 export function TableEditor(props: {
   table: Table;
+  /** Names of the columns the person asked for, if any. */
+  wanted?: string[];
   doubt: (row: Row) => string | null;
   onEdit: (rowId: number, column: number, value: string) => void;
   onApprove: (rowId: number) => void;
 }) {
   const { table, doubt, onEdit, onApprove } = props;
+  const [all, setAll] = useState(false);
   const names = table.columns.map((column, i) => column.name || `Column ${i + 1}`);
+  const every = table.columns.map((_, i) => i);
+  const asked = every.filter((i) => props.wanted?.includes(table.columns[i]!.name));
+  const canNarrow = asked.length > 0 && asked.length < every.length;
+  const shown = canNarrow && !all ? asked : every;
 
   function download() {
     // The byte order mark tells Excel that the file is UTF-8.
-    const url = URL.createObjectURL(new Blob(["\ufeff", toCsv(table)], { type: "text/csv;charset=utf-8" }));
+    const url = URL.createObjectURL(new Blob(["\ufeff", toCsv(table, shown)], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url;
     link.download = `${table.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "table"}.csv`;
@@ -25,15 +33,15 @@ export function TableEditor(props: {
       <div className="scroll" tabIndex={0} role="region" aria-label={table.title}>
         <table>
           <thead>
-            <tr>{names.map((name, i) => <th key={i} scope="col">{name}</th>)}</tr>
+            <tr>{shown.map((i) => <th key={i} scope="col">{names[i]}</th>)}</tr>
           </thead>
           <tbody>
             {table.rows.map((row, r) => {
               const reason = doubt(row);
               return [
                 <tr key={row.id} id={`row-${row.id}`} className={reason ? "flag" : undefined}>
-                  {table.columns.map((column, i) => (
-                    <td key={i} className={column.role}>
+                  {shown.map((i) => (
+                    <td key={i} className={table.columns[i]!.role}>
                       <input
                         value={row.cells[i] ?? ""}
                         size={Math.min(44, Math.max(4, (row.cells[i] ?? "").length + 1))}
@@ -45,7 +53,7 @@ export function TableEditor(props: {
                 </tr>,
                 reason && (
                   <tr key={`${row.id}-why`} className="why">
-                    <td colSpan={table.columns.length}>
+                    <td colSpan={shown.length}>
                       <div>
                         <span>{reason}</span>
                         <button type="button" onClick={() => onApprove(row.id)}>Looks right</button>
@@ -60,6 +68,9 @@ export function TableEditor(props: {
       </div>
       <div className="under">
         <p>{table.rows.length} {table.rows.length === 1 ? "row" : "rows"}. Click any cell to correct it.</p>
+        {canNarrow && (
+          <button type="button" onClick={() => setAll(!all)}>{all ? "Only what I asked for" : "Show all columns"}</button>
+        )}
         <button type="button" onClick={download}>Download CSV</button>
       </div>
     </>

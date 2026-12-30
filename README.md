@@ -30,6 +30,7 @@ flowchart LR
 ```
 
 1. **Read.** The AI copies every table on the page in one request and keeps the column headings.
+   If you say what you need, such as "the total and due date", the same request also looks for that. Single values show where they are on the page, and tables show only the columns you asked for.
 2. **Enlarge.** Small tables are cut from the full-size image and read again, so small print is sharp. If that loses any rows or columns, the first reading is kept.
 3. **Check.** Ordinary code looks for blank quantities, missing item numbers, repeated rows, a letter in a column of numbers and similar signs of trouble.
 4. **Look again.** If rows are flagged, the agent chooses its next step: zoom in, fix a cell, confirm the row or ask a person.
@@ -114,7 +115,7 @@ npm test
 
 ## Put it online
 
-The app runs on Vercel's free plan. Import the repository and add the variables from `.env.example`, with the keys marked as secret. Each visitor gets 3 scans and 10 questions a day, because everyone shares one free AI quota. The counts are kept in Upstash Redis if it is set up. Without it, the limit is only approximate.
+The app runs on Vercel's free plan. Import the repository and add the variables from `.env.example`, with the keys marked as secret. Each visitor gets 3 scans and 10 questions a day, not counting those that the AI service failed, because everyone shares one free AI quota. The counts are kept in Upstash Redis if it is set up. Without it, the limit is only approximate.
 
 ## Privacy
 
@@ -123,7 +124,7 @@ Images are sent to an outside AI service, so do not upload confidential pages. T
 ## What comes next
 
 - Finish the test on 52 public tables
-- Let people ask for the information they need from a page
+- Let people sign in for more scans
 - Read PDF files
 
 ## Sources

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ROLES, type Box, type Column } from "./types.ts";
+import { ROLES, type Box, type Column, type Needed } from "./types.ts";
 
 export const MAX_TABLES = 6;
 export const MAX_ROWS = 200;
@@ -46,16 +46,41 @@ export const parseTable = (reply: string): Read => oneOfEachRole(tableReply.pars
 export const parseTables = (reply: string): Read[] =>
   z.object({ tables: z.array(tableReply).max(40) }).parse(parseJson(reply)).tables.map(oneOfEachRole);
 
-/** Read a whole page of tables. A table whose place is unclear is kept, without a box. */
-export const parsePage = (reply: string): (Read & { title: string; box: Box | null })[] =>
-  z
-    .object({ tables: z.array(tableReply.extend({ title: text(120), box: edges.nullable().catch(null) })).max(40) })
-    .parse(parseJson(reply))
-    .tables.filter(({ rows }) => rows.length)
-    .map(({ title, box, ...table }) => {
-      const place = box && toBox(box);
-      return { ...oneOfEachRole(table), title, box: place && isUsable(place) ? place : null };
-    });
+const place = edges.nullable().catch(null).transform((box) => (box && isUsable(toBox(box)) ? toBox(box) : null));
+const position = z.number().int().min(1);
+const needed = z.object({
+  facts: z.array(z.object({ name: text(80), value: text(300), box: place })).max(40).catch([]),
+  tables: z.array(z.object({ table: position, columns: z.array(position).max(MAX_COLUMNS) })).max(40).catch([]),
+  missing: text(200).catch(""),
+});
+
+type PageReading = { tables: (Read & { title: string; box: Box | null })[]; needed: Needed | null };
+
+/**
+ * Read a whole page of tables, and what the person asked for if there is any.
+ * A table whose place is unclear is kept, without a box. Table ids count from 1.
+ */
+export function parsePage(reply: string): PageReading {
+  const page = z
+    .object({
+      tables: z.array(tableReply.extend({ title: text(120), box: place })).max(40),
+      needed: needed.nullish().catch(null),
+    })
+    .parse(parseJson(reply));
+  const kept = page.tables.filter(({ rows }) => rows.length);
+  const tables = kept.map(({ title, box, ...table }) => ({ ...oneOfEachRole(table), title, box }));
+  if (!page.needed) return { tables, needed: null };
+
+  const wanted = page.needed.tables.flatMap(({ table, columns }) => {
+    const index = kept.indexOf(page.tables[table - 1]!);
+    const names = columns.flatMap((column) => tables[index]?.columns[column - 1]?.name ?? []);
+    return names.length ? [{ id: index + 1, columns: [...new Set(names)] }] : [];
+  });
+  return {
+    tables,
+    needed: { facts: page.needed.facts.filter(({ value }) => value), tables: wanted, missing: page.needed.missing },
+  };
+}
 
 function oneOfEachRole(table: Read): Read {
   // Two columns cannot share a special role, or the checks would look in the wrong one.

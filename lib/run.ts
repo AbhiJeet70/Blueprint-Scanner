@@ -14,14 +14,18 @@ export function explain(error: unknown): string {
   return "The AI service did not answer. Please try again.";
 }
 
+/** A reply that makes no sense may be due to the image. Anything else is not the visitor's doing. */
+export const isServiceFault = (error: unknown) => !(error instanceof UnreadableReply);
+
 /** Run the agent and report each step. Rows already read survive a later failure. */
-export async function* run(image: Buffer, models: Models): AsyncGenerator<StreamEvent> {
-  const result: Result = { tables: [], issues: [], decisions: [], requests: 0 };
+export async function* run(image: Buffer, models: Models, need = ""): AsyncGenerator<StreamEvent> {
+  const result: Result = { tables: [], issues: [], decisions: [], requests: 0, needed: null };
   try {
-    const stream = await buildGraph(models).stream({ image }, { streamMode: "updates", recursionLimit: 25 });
+    const stream = await buildGraph(models).stream({ image, need }, { streamMode: "updates", recursionLimit: 25 });
     for await (const update of stream) {
       for (const part of Object.values(update) as (Partial<Result> & { steps?: Step[] })[]) {
         if (part.tables) result.tables = part.tables;
+        if (part.needed) result.needed = part.needed;
         if (part.issues) result.issues = part.issues;
         result.decisions.push(...(part.decisions ?? []));
         result.requests += part.requests ?? 0;
@@ -31,7 +35,7 @@ export async function* run(image: Buffer, models: Models): AsyncGenerator<Stream
   } catch (error) {
     console.error("[agent]", (error as Error)?.name, (error as { status?: number })?.status ?? "");
     if (!result.tables.length) {
-      yield { type: "error", message: explain(error) };
+      yield { type: "error", message: explain(error), refund: isServiceFault(error) };
       return;
     }
     yield { type: "step", step: { title: "The AI stopped early", detail: explain(error) } };

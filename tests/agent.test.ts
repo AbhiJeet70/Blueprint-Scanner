@@ -173,7 +173,7 @@ test("tables survive when the free limit runs out halfway", async () => {
 test("failures before any table are reported, not repaired", async () => {
   const last = async (models: Models) => (await collect(models)).events.at(-1);
   expect(await last(fakeOneByOne(['{"columns":[']).models)).toEqual({
-    type: "error", message: "The AI's reply was not a usable table. Please try again.",
+    type: "error", refund: false, message: "The AI's reply was not a usable table. Please try again.",
   });
   expect(JSON.stringify(await last(fake(limit(), []).models))).toContain("free AI limit");
   expect(JSON.stringify(await last(fake(busy(), []).models))).toContain("models are busy");
@@ -187,4 +187,47 @@ test("images are checked, and crops stay inside the page", async () => {
     { left: 999, top: 999, right: 1000, bottom: 1000 },
   ])
     expect((await sharp(await cropImage(image, box)).metadata()).width).toBeGreaterThan(0);
+});
+
+const askedFor = (needed: unknown, tables = [{ title: "Empty", rows: [] as string[][] }, { title: "Parts", rows: [good, ["2", "A-2", "3"]] }]) =>
+  json({ tables: tables.map((table) => ({ ...table, box: LARGE, columns: COLUMNS })), needed });
+async function need(reply: AIMessage, request = "Part numbers and the date") {
+  const { models } = fakeReplies([reply], []);
+  const prompts: string[] = [];
+  const read = models.read;
+  models.read = (messages) => (prompts.push(JSON.stringify(messages[0]!.content)), read(messages));
+  const events: StreamEvent[] = [];
+  for await (const event of run(image, models, request)) events.push(event);
+  const last = events.at(-1)!;
+  return { prompt: prompts[0]!, result: last.type === "result" ? last.result : (null as unknown as Result) };
+}
+
+test("finds what the person asked for in the same request", async () => {
+  const { prompt, result } = await need(askedFor({
+    facts: [{ name: "Date", value: "2026-02-11", box: [10, 20, 30, 40] }, { name: "Blank", value: "" }, { name: "Total", value: 41.2, box: "?" }],
+    tables: [{ table: 2, columns: [2, 3, 9] }, { table: 1, columns: [1] }, { table: 7, columns: [1] }],
+    missing: "the weight",
+  }));
+  expect(prompt).toContain("Part numbers and the date");
+  expect(result.requests).toBe(1);
+  // The empty first table is dropped, so "Parts" becomes table 1.
+  expect(result.needed).toEqual({
+    facts: [
+      { name: "Date", value: "2026-02-11", box: { top: 10, left: 20, bottom: 30, right: 40 } },
+      { name: "Total", value: "41.2", box: null },
+    ],
+    tables: [{ id: 1, columns: ["PART NO", "QTY"] }],
+    missing: "the weight",
+  });
+});
+
+test("a page with no tables can still answer, and a broken answer never costs the tables", async () => {
+  const facts = [{ name: "Total", value: "$5", box: null }];
+  expect((await need(askedFor({ facts, tables: [], missing: "" }, []))).result).toMatchObject({ tables: [], needed: { facts } });
+  expect((await need(askedFor("nonsense"))).result).toMatchObject({ needed: null, tables: [{ title: "Parts" }] });
+});
+
+test("without a request, the AI is not asked for anything extra", async () => {
+  const { prompt } = await need(pageOf([[good]]), "");
+  expect(prompt).not.toContain("needed");
 });
