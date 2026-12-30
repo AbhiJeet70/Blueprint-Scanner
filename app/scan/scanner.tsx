@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { checkTables } from "@/lib/checks";
 import { toCsv } from "@/lib/csv";
+import { readLines } from "@/lib/read-lines";
 import saved from "@/lib/saved-pump-parts.json";
 import { shrink } from "@/lib/shrink";
 import type { Decision, Result, Row, Step, StreamEvent, Table } from "@/lib/types";
@@ -95,28 +96,14 @@ export function Scanner({ live, example }: { live: boolean; example: boolean }) 
       const body = new FormData();
       body.append("image", blob, "page");
       const response = await fetch("/api/read", { method: "POST", body, signal: control.signal });
-      if (!response.ok || !response.body) {
-        const reply = (await response.json().catch(() => null)) as { message?: string } | null;
-        throw new Error(reply?.message ?? "The page could not be read. Please try again.");
-      }
-      const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
-      let buffer = "";
-      for (;;) {
-        const { value, done } = await reader.read();
+      for await (const event of readLines<StreamEvent>(response, "The page could not be read. Please try again.")) {
         if (control.signal.aborted) return;
-        if (done) break;
-        buffer += value;
-        const lines = buffer.split("\n");
-        buffer = lines.pop()!;
-        for (const line of lines) {
-          const event = JSON.parse(line) as StreamEvent;
-          if (event.type === "step") setSteps((all) => [...all, event.step]);
-          else if (event.type === "error") throw new Error(event.message);
-          else {
-            finished = true;
-            setResult(event.result);
-            setActive(event.result.tables[0]?.id ?? null);
-          }
+        if (event.type === "step") setSteps((all) => [...all, event.step]);
+        else if (event.type === "error") throw new Error(event.message);
+        else {
+          finished = true;
+          setResult(event.result);
+          setActive(event.result.tables[0]?.id ?? null);
         }
       }
       if (!finished) throw new Error("The connection closed before the page was finished. Please try again.");

@@ -36,6 +36,37 @@ flowchart LR
 
 [LangGraph](https://docs.langchain.com/oss/javascript/langgraph/overview) runs these steps, and LangChain connects the AI model and its tools.
 
+## Ask the manuals
+
+The Manuals page answers questions about 21,000 parts in four public US Army truck manuals. This is retrieval-augmented generation (RAG): find the right pages first, then answer only from them.
+
+```mermaid
+flowchart LR
+  Q[Question] --> N{Known part number?}
+  N -->|yes| X[Exact match]
+  N -->|no| S[Search by meaning and by words]
+  X --> W[AI answers from 5 pages]
+  S --> W
+  W --> C[Check the answer]
+  C -->|number not on the pages| W
+  C --> A[Answer with its pages]
+```
+
+- **Search by meaning** uses [bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5), a small open model from Hugging Face that runs inside the app. Its vectors are kept in Upstash Vector, or in a local file if you have no account.
+- **Part numbers** are matched exactly. A number that is only similar is a different part.
+- **The check** looks for part numbers in the answer that are not on the pages. If the second try fails too, the answer is not shown. Numbers shorter than five characters are not checked.
+
+### Does it find the right page?
+
+I tested the search with the 60 public questions in Enginuity Bench. Ten could not be used, because the dataset has no table for their page. For the other 50:
+
+| | Top 1 | Top 3 | Top 5 |
+|---|---|---|---|
+| Right truck chosen | 24 | 37 | 40 |
+| All four manuals | 9 | 17 | 20 |
+
+The trucks have many of the same assemblies, and most questions do not name a truck, so the page asks for one. I compared seven ways to search on these same questions and kept one of the best, so expect new questions to do a little worse. These counts use the local file; Upstash can return slightly different pages. They measure the search only. I have not measured the written answers, and they can leave things out, so check the pages shown with each answer.
+
 ## Limits on the agent
 
 - It must zoom in before it can change or confirm a row.
@@ -62,21 +93,30 @@ Open http://localhost:3000. The saved example works without a key.
 
 To read new images, copy `.env.example` to `.env.local` and add an [OpenRouter](https://openrouter.ai/settings/keys) key. The default model is free, with a daily limit. If it is busy, OpenRouter tries two free backups from other companies, and the app waits and asks again. One page uses at least two AI requests: one to find the tables, and one for each table.
 
+To use the Manuals page, build its search file once. This takes about a minute:
+
+```bash
+npm run index
+```
+
+If `UPSTASH_VECTOR_REST_URL` and `UPSTASH_VECTOR_REST_TOKEN` are set, this also fills your Upstash index. Create the index with 384 dimensions and the cosine metric.
+
 ```bash
 npm test
 ```
 
 ## Privacy
 
-Images are sent to an outside AI service, so do not upload confidential pages. The app itself does not store images or results.
+Images are sent to an outside AI service, so do not upload confidential pages. The app itself does not store images, questions or results.
 
 ## What comes next
 
-- Look up parts in public manuals, using Hugging Face data, a vector database and retrieval (RAG)
 - Measure accuracy on 60 public tables, with and without the agent
 - Read PDF files
 
 ## Sources
+
+The manuals are TM 9-2320-280-24P, TM 9-2320-360-24P, TM 9-2320-272-24P-1 and TM 9-2320-283-24P, all marked "Approved for public release; distribution is unlimited". Their tables come from Enginuity Bench, where an AI read them. I kept a row only if its part number is also in the PDF's own text, and dropped the rest.
 
 `public/samples/pump-parts.png` is an unchanged page from Enginuity Bench, by Kumar, Motiyani, Kasturi, Seefried, Movva and Ghosal (2026), [doi:10.57967/hf/8702](https://doi.org/10.57967/hf/8702), shared under [Apache 2.0](LICENSES/Apache-2.0.txt). Its saved reading is from Qwen3.6-27B, which I ran in July 2026. I made the practice drawing for this project.
 

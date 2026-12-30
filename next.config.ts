@@ -10,6 +10,10 @@ const headers = [
 const config: NextConfig = {
   poweredByHeader: false,
   turbopack: { root: import.meta.dirname },
+  serverExternalPackages: ["@huggingface/transformers"],
+  // Only the finished data files are needed where the app runs.
+  outputFileTracingExcludes: { "/*": ["data-raw/**", "tests/**", "scripts/**", "public/**", "README.md"] },
+  outputFileTracingIncludes: { "/api/ask": ["data/manuals.json"] },
   headers: async () => [{ source: "/(.*)", headers }],
 };
 export default config;

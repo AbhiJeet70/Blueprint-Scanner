@@ -12,12 +12,16 @@
     "start": "next start",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "measure-checks": "node scripts/measure-checks.ts"
+    "measure-checks": "node scripts/measure-checks.ts",
+    "index": "node scripts/build-index.ts",
+    "measure-search": "node scripts/measure-search.ts"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.4.0",
     "@langchain/core": "^1.5.7",
     "@langchain/langgraph": "^1.8.2",
     "@langchain/openai": "^1.9.1",
+    "@upstash/vector": "^1.2.6",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

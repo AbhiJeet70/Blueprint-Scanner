@@ -3,7 +3,7 @@ import { buildGraph, UnreadableReply } from "./graph.ts";
 import type { Models } from "./model.ts";
 import type { Result, Step, StreamEvent } from "./types.ts";
 
-function explain(error: unknown): string {
+export function explain(error: unknown): string {
   if (error instanceof UnreadableReply) return error.message;
   const status = (error as { status?: number } | null)?.status;
   if (isOwnLimit(error))

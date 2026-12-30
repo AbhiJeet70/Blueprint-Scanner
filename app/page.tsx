@@ -65,9 +65,18 @@ export default function Home() {
             <p><strong>Item 6</strong> No quantity was read.</p>
           </div>
         </section>
+
+        <section className="library">
+          <h2>Look a part up in the manuals</h2>
+          <p>
+            Four public US Army truck manuals, 21,000 parts. Ask in your own words or type a part number. Each answer
+            shows the pages it came from, and is held back if it names a part number that isn’t on them.
+          </p>
+          <Link className="button main" href="/manuals">Ask the manuals</Link>
+        </section>
       </main>
       <footer className="foot">
-        <p>Built by <a href="https://abhijeet70.github.io">Abhijeet Dhali</a> with LangGraph, LangChain and Next.js.</p>
+        <p>Built by <a href="https://abhijeet70.github.io">Abhijeet Dhali</a> with LangGraph, LangChain, Hugging Face, Upstash and Next.js.</p>
         <p>The practice drawing is made up. It is not a real product.</p>
       </footer>
     </>

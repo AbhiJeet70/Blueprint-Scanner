@@ -14,7 +14,8 @@ export function Header() {
       <nav aria-label="Main">
         <Link className="extra" href="/#how">How it works</Link>
         <a className="extra" href="https://github.com/AbhiJeet70/Blueprint-Scanner">Code</a>
-        <Link className="button" href="/scan">Scan an image</Link>
+        <Link href="/manuals">Manuals</Link>
+        <Link className="button" href="/scan" aria-label="Scan an image">Scan<span className="extra">&nbsp;an image</span></Link>
       </nav>
     </header>
   );
