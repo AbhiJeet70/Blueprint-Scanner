@@ -269,6 +269,51 @@ input::placeholder { color: #8597ac; opacity: 1; }
 .steps li img { display: block; max-width: 100%; max-height: 11rem; margin-top: 0.4rem; }
 .dropping { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: rgb(10 16 25 / 0.92); border: 2px dashed var(--found); font: 1.7rem var(--serif), Georgia, serif; pointer-events: none; }
 
+/* What happens to a page, and whether it was saved */
+.fate { margin-top: 1rem; color: var(--text-2); font-size: 0.84rem; }
+.fate summary, .account summary { cursor: pointer; }
+.fate p { margin-top: 0.6rem; }
+.kept { display: block; color: var(--found); font-size: 0.84rem; }
+
+/* Signing in */
+.start .account { max-width: 30rem; }
+.account > p { color: var(--text-2); }
+.account > p + p { margin-top: 0.8rem; }
+.account p strong { color: var(--accent); font-weight: 500; overflow-wrap: anywhere; }
+.providers { display: grid; gap: 0.7rem; margin-bottom: 1.6rem; }
+.providers button { min-height: 3.1rem; text-transform: none; letter-spacing: 0; font-size: 0.95rem; }
+.account form { display: grid; gap: 0.9rem; }
+.account .main { width: 100%; }
+.account > .main { margin-top: 1.4rem; }
+.account label { display: grid; gap: 0.4rem; font-size: 0.9rem; }
+.account input { min-height: 3.1rem; padding: 0.4rem 0.9rem; color: var(--text); background: var(--bg); border: 1px solid var(--edge-strong); border-radius: 8px; font-size: 1.05rem; }
+.account input[inputmode="numeric"] { letter-spacing: 0.4em; }
+.account .warning { margin-top: 1.6rem; }
+.others { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; margin-top: 1.3rem; color: var(--text-2); font-size: 0.84rem; }
+.qr { display: block; width: min(100%, 14rem); margin: 0 auto 1.1rem; border-radius: 8px; }
+.account details { margin-bottom: 1.3rem; color: var(--text-2); font-size: 0.84rem; }
+.account code { color: var(--text); overflow-wrap: anywhere; }
+.codes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 1rem; padding: 1rem; background: var(--bg); border: 1px solid var(--edge); border-radius: 8px; }
+
+/* Saved lists */
+.lists { max-width: 56rem; margin: 0 auto; padding: clamp(2rem, 5vw, 3.5rem) 1.25rem 3rem; }
+.lists.wide { max-width: 75rem; }
+.lists-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem 1.5rem; margin-bottom: 1.4rem; }
+.lists h1 { min-width: 0; font-size: clamp(1.6rem, 4vw, 2.4rem); overflow-wrap: anywhere; }
+.lists .card { padding-block: 0.6rem; }
+.lists p.card { padding-block: 1.6rem; color: var(--text-2); }
+.lists li { display: grid; grid-template-columns: minmax(0, 1fr) 6rem 8rem auto; align-items: center; gap: 0.3rem 1rem; padding: 0.8rem 0; border-top: 1px solid var(--edge); }
+.lists li:first-child { border-top: 0; }
+.lists li a { overflow-wrap: anywhere; }
+.lists li :is(span, time) { color: var(--text-2); font-size: 0.84rem; }
+.lists li button { min-height: 2.2rem; font-size: 0.72rem; }
+.lists li .problem { grid-column: 1 / -1; }
+.lists .kept { margin: -0.6rem 0 1rem; }
+.lists .needed { margin-bottom: 1rem; }
+.owner { margin-top: 2.5rem; color: var(--text-2); font-size: 0.9rem; }
+.owner p { margin-top: 0.6rem; }
+.owner .others { justify-content: start; }
+
 /* Ask the manuals */
 .ask { max-width: 62rem; margin: 0 auto; padding: clamp(2.5rem, 6vw, 4.5rem) 1.25rem 3rem; }
 .search .intro { margin-bottom: 2.2rem; text-align: center; }
@@ -336,6 +381,10 @@ input::placeholder { color: #8597ac; opacity: 1; }
   .needed .name { grid-column: 1 / -1; }
   .needed li :is(button, a) { grid-column: 2; }
   .samples img { height: 4.5rem; }
+  .lists li { grid-template-columns: minmax(0, 1fr) auto; }
+  .lists li a { grid-column: 1 / -1; }
+  .lists li time { grid-row: 3; }
+  .lists li button { grid-column: 2; grid-row: 2 / 4; }
   .search label:not(.question) { width: 100%; }
   .need input, .search input, .search select, td input { font-size: 16px; }
 }

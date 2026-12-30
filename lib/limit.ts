@@ -50,6 +50,26 @@ export function network(address: string): string {
   return [...start, ...zeros, ...end].slice(0, 4).map((part) => part.replace(/^0+(?=.)/, "")).join(":");
 }
 
+/** Only a scrambled form of an address is kept, and it changes every day. */
+function dayKey(what: string, who: string, now: Date): string {
+  const day = now.toISOString().slice(0, 10);
+  const secret = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.OPENROUTER_API_KEY || process.env.BETTER_AUTH_SECRET || "";
+  return `${what}:${day}:${createHash("sha256").update(`${secret}|${day}|${who}`).digest("hex").slice(0, 32)}`;
+}
+
+async function add(key: string, counter?: Counter): Promise<{ count: number; counting: Counter }> {
+  const counting = counter ?? (hasRedis() ? (shared ??= redisCounter()) : inMemory);
+  try {
+    return { count: await counting(key, 1), counting };
+  } catch (error) {
+    console.error("[limit]", (error as Error)?.name);
+    return { count: await inMemory(key, 1), counting: inMemory };
+  }
+}
+
+/** Add one to today's count for someone, and return the total. */
+export const countToday = async (what: string, who: string) => (await add(dayKey(what, who, new Date()))).count;
+
 /** `refused` is a message if the visitor has none left today. */
 export type Pass = { refused: string | null; giveBack: () => Promise<void> };
 
@@ -59,21 +79,8 @@ export async function useOne(request: Request, use: Use, counter?: Counter, now 
   const address = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
   if (!address) return { refused: null, giveBack: async () => {} };
 
-  const day = now.toISOString().slice(0, 10);
-  // Only a scrambled form of the address is kept, and it changes every day.
-  const secret = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.OPENROUTER_API_KEY || "";
-  const visitor = createHash("sha256").update(`${secret}|${day}|${network(address)}`).digest("hex").slice(0, 32);
-  const key = `${use}:${day}:${visitor}`;
-
-  let counting = counter ?? (hasRedis() ? (shared ??= redisCounter()) : inMemory);
-  let count: number;
-  try {
-    count = await counting(key, 1);
-  } catch (error) {
-    console.error("[limit]", (error as Error)?.name);
-    counting = inMemory;
-    count = await counting(key, 1);
-  }
+  const key = dayKey(use, network(address), now);
+  const { count, counting } = await add(key, counter);
   const giveBack = async () => {
     await counting(key, -1).catch(() => {});
   };

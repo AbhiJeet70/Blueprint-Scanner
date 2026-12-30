@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { itemOf, SAMPLE_CALLOUTS, type Callouts } from "@/lib/callouts";
@@ -8,8 +9,9 @@ import { toCsv } from "@/lib/csv";
 import { readLines } from "@/lib/read-lines";
 import saved from "@/lib/saved-engine-mounts.json";
 import { shrink } from "@/lib/shrink";
-import { MAX_NEED, type Decision, type Result, type Row, type Step, type StreamEvent, type Table } from "@/lib/types";
+import { doubtOf, MAX_NEED, type Decision, type Result, type Row, type Step, type StreamEvent, type Table, withCell } from "@/lib/types";
 import { Sheet, Tabs } from "../sheet";
+import { useKeep } from "../lists/keep";
 import { NeededPanel } from "./needed";
 import { PartPanel } from "./part-panel";
 import { TableEditor } from "./table-editor";
@@ -37,7 +39,7 @@ const ZOOMS = [1, 1.5, 2, 3, 4];
 const DRAWING_ZOOM = ZOOMS.indexOf(2);
 
 /** `wish` is a request picked on the home page, before there is an image. */
-export function Scanner({ live, example, wish }: { live: boolean; example: boolean; wish: string }) {
+export function Scanner({ live, saving, example, wish }: { live: boolean; saving: "on" | "offered" | "off"; example: boolean; wish: string }) {
   const [page, setPage] = useState<Page | null>(example ? MOUNTS : null);
   const [phase, setPhase] = useState<Phase>(example ? "done" : "idle");
   const [steps, setSteps] = useState<Step[]>(example ? SAVED_STEPS : []);
@@ -56,6 +58,14 @@ export function Scanner({ live, example, wish }: { live: boolean; example: boole
   const [item, setItem] = useState("");
   const [dragging, setDragging] = useState(false);
   const job = useRef<AbortController | null>(null);
+  /** Signed-in people's scans are saved. The ready-made example never is. */
+  const [fresh, setFresh] = useState(false);
+  const kept = useKeep(
+    saving === "on" && fresh && phase === "done" && result.tables.length > 0,
+    page?.name ?? "",
+    result,
+    approved,
+  );
   const picker = useRef<HTMLInputElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
 
@@ -88,6 +98,7 @@ export function Scanner({ live, example, wish }: { live: boolean; example: boole
     setSteps([]);
     setResult(EMPTY);
     setApproved(new Set());
+    setFresh(false);
     setProblem("");
   }
 
@@ -131,6 +142,7 @@ export function Scanner({ live, example, wish }: { live: boolean; example: boole
         else if (event.type === "error") throw new Error(event.message);
         else {
           finished = true;
+          setFresh(true);
           setResult(event.result);
           setActive(event.result.needed?.tables[0]?.id ?? event.result.tables[0]?.id ?? null);
         }
@@ -150,12 +162,7 @@ export function Scanner({ live, example, wish }: { live: boolean; example: boole
   }
 
   function edit(rowId: number, column: number, value: string) {
-    const tables = result.tables.map((table) => ({
-      ...table,
-      rows: table.rows.map((row) =>
-        row.id === rowId ? { ...row, cells: table.columns.map((_, i) => (i === column ? value : (row.cells[i] ?? ""))) } : row,
-      ),
-    }));
+    const tables = withCell(result.tables, rowId, column, value);
     setResult({ ...result, tables, issues: checkTables(tables) });
   }
 
@@ -193,19 +200,7 @@ export function Scanner({ live, example, wish }: { live: boolean; example: boole
 
   const approve = (rowId: number) => setApproved((all) => new Set(all).add(rowId));
 
-  /** Why a row still needs a person, or null if it does not. */
-  function doubt(row: Row): string | null {
-    if (approved.has(row.id)) return null;
-    const last = (kind: Decision["kind"]) => result.decisions.findLast((d) => d.kind === kind && d.rowId === row.id);
-    const ask = last("ask");
-    if (ask?.kind === "ask") return ask.reason;
-    const change = last("changed");
-    if (change?.kind === "changed")
-      return `The AI changed “${change.from || "blank"}” to “${change.to || "blank"}”. ${change.reason}`;
-    if (last("confirmed")) return null;
-    const issues = result.issues.filter((issue) => issue.rowId === row.id);
-    return issues.length ? issues.map((issue) => issue.message).join(" ") : null;
-  }
+  const doubt = (row: Row) => doubtOf(row, result, approved);
 
   const counts = new Map(result.tables.map((table) => [table.id, table.rows.filter((row) => doubt(row)).length]));
   const waiting = [...counts.values()].reduce((sum, count) => sum + count, 0);
@@ -264,6 +259,15 @@ export function Scanner({ live, example, wish }: { live: boolean; example: boole
             {input}
           </div>
           <p className="warning">Don’t upload confidential pages. They are sent to an outside AI service. You get 3 free scans a day.</p>
+          <details className="fate">
+            <summary>What happens to your page</summary>
+            <p>Your page goes through this app to an outside AI company, which has its own rules and may keep it. This app never saves the page.</p>
+            {saving === "on" ? (
+              <p>You are signed in, so the parts lists are saved to <Link href="/lists">My lists</Link>. Other visitors can’t open them, and you can delete them at any time.</p>
+            ) : (
+              <p>The parts list isn’t saved either. It is gone when you close this tab{saving === "offered" ? <>, unless you <Link href="/sign-in">sign in</Link> first</> : ""}.</p>
+            )}
+          </details>
           <h2 className="small">Or try one of these</h2>
           <div className="samples">
             <button type="button" onClick={openSaved}>
@@ -324,6 +328,7 @@ export function Scanner({ live, example, wish }: { live: boolean; example: boole
                 : waiting
                   ? `${waiting} ${waiting === 1 ? "row needs" : "rows need"} a look`
                   : "No rows are flagged. Compare the values with the page before you rely on them.")}
+            {kept && <span className="kept">{kept}</span>}
           </div>
           {phase === "done" && waiting > 0 && <button type="button" onClick={next}>Show me</button>}
           {phase === "working" && <button type="button" onClick={stop}>Stop</button>}

@@ -48,3 +48,26 @@ export type StreamEvent =
   | { type: "result"; result: Result }
   /** `refund`: the AI service failed, so this should not count as one of the visitor's scans. */
   | { type: "error"; message: string; refund?: boolean };
+
+/** Why a row still needs a person, or null if it does not. */
+export function doubtOf(row: Row, result: Pick<Result, "decisions" | "issues">, approved: Set<number>): string | null {
+  if (approved.has(row.id)) return null;
+  const last = (kind: Decision["kind"]) => result.decisions.findLast((d) => d.kind === kind && d.rowId === row.id);
+  const ask = last("ask");
+  if (ask?.kind === "ask") return ask.reason;
+  const change = last("changed");
+  if (change?.kind === "changed")
+    return `The AI changed “${change.from || "blank"}” to “${change.to || "blank"}”. ${change.reason}`;
+  if (last("confirmed")) return null;
+  const issues = result.issues.filter((issue) => issue.rowId === row.id);
+  return issues.length ? issues.map((issue) => issue.message).join(" ") : null;
+}
+
+/** A copy of the tables with one cell changed. */
+export const withCell = (tables: Table[], rowId: number, column: number, value: string): Table[] =>
+  tables.map((table) => ({
+    ...table,
+    rows: table.rows.map((row) =>
+      row.id === rowId ? { ...row, cells: table.columns.map((_, i) => (i === column ? value : (row.cells[i] ?? ""))) } : row,
+    ),
+  }));
