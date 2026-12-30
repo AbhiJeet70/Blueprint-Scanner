@@ -5,7 +5,7 @@ import { isLive } from "@/lib/model";
 import { Header } from "../header";
 import { Asker } from "./asker";
 
-export const metadata: Metadata = { title: "Ask the manuals | Blueprint Scanner" };
+export const metadata: Metadata = { title: "Ask the manuals | PartsScribe" };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
   await connection(); // The keys are set where the app runs, so look for them on each visit.

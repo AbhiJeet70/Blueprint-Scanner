@@ -104,10 +104,14 @@ button.main:hover:not(:disabled), .button.main:hover { background: #86c1ff; bord
 
 /* Home: one bar for each row that was read */
 .tally ul { display: flex; gap: 6px; height: 6rem; margin-bottom: 1.1rem; }
-.tally li { flex: 1; background: var(--found); border-radius: 2px; }
-.tally li.off { background: var(--check); }
+.tally ul li { flex: 1; background: var(--found); border-radius: 2px; }
+.tally ul li.off { background: var(--check); }
 .home .tally p { color: var(--text); }
 .home .tally .off-note { margin-top: 0.3rem; color: var(--check); }
+.actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem 2rem; margin-top: 2rem; }
+.actions li { padding-top: 1rem; border-top: 1px solid var(--edge); }
+.home .actions h3 { margin: 0 0 0.3rem; font-size: 1.1rem; }
+.home .actions p { color: var(--text-2); font-size: 0.9rem; }
 .route { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); counter-reset: step; }
 .route li { position: relative; counter-increment: step; padding: 1.7rem 1.6rem 0 0; border-top: 2px solid var(--edge-strong); }
 .route li::before { content: ""; position: absolute; top: -8px; left: 0; width: 2px; height: 14px; background: var(--accent); }
@@ -290,7 +294,7 @@ input::placeholder { color: #8597ac; opacity: 1; }
   .route li { padding: 0 0 1.7rem 1.6rem; border-top: 0; border-left: 2px solid var(--edge-strong); }
   .route li::before { top: 0; left: -8px; width: 14px; height: 2px; }
   .route li:last-child::after { top: auto; right: auto; bottom: 0; left: -8px; width: 14px; height: 2px; }
-  .hero h1 { font-size: min(11vw, 4.3rem); }
+  .hero h1 { font-size: min(9.6vw, 4.3rem); }
   .bench { height: auto; }
   .stage { grid-template-columns: minmax(0, 1fr); height: auto; }
   .camera { aspect-ratio: 34 / 22; }
@@ -313,6 +317,7 @@ input::placeholder { color: #8597ac; opacity: 1; }
   .trail li { grid-template-columns: minmax(0, 1fr) auto; gap: 0.4rem 1rem; }
   .trail i { grid-row: 2; grid-column: 1 / -1; }
   .tally ul { gap: 3px; height: 4rem; }
+  .actions { grid-template-columns: minmax(0, 1fr); }
   .needed li { grid-template-columns: minmax(0, 1fr) auto; }
   .needed .name { grid-column: 1 / -1; }
   .needed li :is(button, a) { grid-column: 2; }

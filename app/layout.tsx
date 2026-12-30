@@ -6,8 +6,8 @@ const serif = DM_Serif_Display({ subsets: ["latin"], weight: "400", variable: "-
 const mono = DM_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--mono" });
 
 export const metadata: Metadata = {
-  title: "Blueprint Scanner",
-  description: "Turn a page from an equipment manual into a parts list you can check, look up and download.",
+  title: "PartsScribe",
+  description: "AI copies the parts list from a manual page. An agent zooms in on the rows that look wrong.",
 };
 export const viewport: Viewport = { themeColor: "#0a1019" };
 

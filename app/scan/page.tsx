@@ -4,7 +4,7 @@ import { MAX_NEED } from "@/lib/types";
 import { Header } from "../header";
 import { Scanner } from "./scanner";
 
-export const metadata: Metadata = { title: "Scan a parts page | Blueprint Scanner" };
+export const metadata: Metadata = { title: "Scan a parts page | PartsScribe" };
 
 // Reading the address also makes this page look for the key on each visit, not at build time.
 export default async function Page({ searchParams }: { searchParams: Promise<{ example?: string; need?: string | string[] }> }) {

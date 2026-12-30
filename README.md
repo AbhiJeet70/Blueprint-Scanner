@@ -1,6 +1,6 @@
-# Blueprint Scanner
+# PartsScribe
 
-Give it a page from an equipment manual. It copies the parts list into rows, points out the rows a person should check, and shows where else each part is used.
+Give it a page from an equipment manual. AI copies the parts list into rows, then an agent zooms in on the rows that look wrong. It fixes them, confirms them or leaves them for you.
 
 You can drop, paste or choose an image. The page and its tables sit side by side, and each table has its own tab.
 

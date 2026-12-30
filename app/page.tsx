@@ -17,13 +17,20 @@ const REQUESTS = [
 ];
 const STEPS = [
   { title: "Choose a parts page", text: "Upload a scan or photo of the page. Say what you need, or leave it empty to get every part." },
-  { title: "The AI reads and checks", text: "It copies each row, then looks again at blanks, gaps and numbers that seem wrong." },
+  { title: "AI reads, an agent checks", text: "AI copies each row. If plain rules find a blank, a gap or an odd value, the agent looks again." },
   { title: "Look parts up and download", text: "Fix any cell, find a part elsewhere in the manuals and open the list in Excel." },
 ];
 const REASONS = [
-  { title: "Checks its own work", text: "Plain rules test every row. An agent then zooms in on the ones that fail and reads them again." },
   { title: "Knows where parts are used", text: "Pick a part number from your page to see every truck and figure that lists it." },
   { title: "Leaves the last word to you", text: "When the AI changes a cell, you see the old value, the new value and the reason." },
+];
+
+/** The four things the agent can do with a row that the rules questioned. */
+const ACTIONS = [
+  { title: "Zoom in", text: "It must look closer before it changes or confirms anything." },
+  { title: "Fix it", text: "If the page clearly shows something else." },
+  { title: "Confirm it", text: "If the row was right all along." },
+  { title: "Ask you", text: "If the page is unclear. It never has to guess." },
 ];
 
 const parts = saved.tables[0] as Table;
@@ -38,9 +45,9 @@ export default function Home() {
       <Header />
       <main className="home">
         <section className="hero">
-          <h1>Get the parts list <br /><span className="measured">out of a manual.</span></h1>
+          <h1>Parts lists, read <br /><span className="measured">and double-checked.</span></h1>
           <div className="pitch">
-            <p>Upload a page from an equipment manual. You get every part in a table you can check, look up and open in Excel.</p>
+            <p>Upload a page from an equipment manual. AI copies every part, then an agent zooms in on the rows that look wrong.</p>
             <p>
               <Link className="button main" href="/scan">Start scanning free</Link>
               <Link className="button" href="/scan?example=1">See an example</Link>
@@ -60,15 +67,18 @@ export default function Home() {
 
         <section className="raised">
           <div className="aside rise">
-            <h2>Know which rows to check</h2>
-            <p>Each bar is one part from the Humvee parts list above.</p>
+            <h2>What the agent does</h2>
+            <p>Each bar is one part from the Humvee list above. The agent only works on the rows that look wrong.</p>
           </div>
           <div className="tally rise">
             <ul aria-hidden="true">
               {parts.rows.map((row) => <li key={row.id} className={odd.has(row.id) ? "off" : undefined} />)}
             </ul>
             <p>{parts.rows.length - odd.size} of {parts.rows.length} parts passed every check.</p>
-            <p className="off-note">The other had a letter in a column of numbers. The AI zoomed in and confirmed it.</p>
+            <p className="off-note">The other had the supplier code 7X677 in a column of plain numbers. The agent zoomed in and confirmed it.</p>
+            <ol className="actions">
+              {ACTIONS.map(({ title, text }) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}
+            </ol>
           </div>
         </section>
 
@@ -120,7 +130,7 @@ export default function Home() {
         </section>
       </main>
       <footer className="foot">
-        <span className="brand">Blueprint Scanner</span>
+        <span className="brand">PartsScribe</span>
         <p>By <a href="https://abhijeet70.github.io">Abhijeet Dhali</a>. <a href="https://github.com/AbhiJeet70/Blueprint-Scanner">Code</a></p>
       </footer>
     </>
