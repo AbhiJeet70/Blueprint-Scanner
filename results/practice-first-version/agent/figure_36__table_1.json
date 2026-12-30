@@ -1,0 +1,180 @@
+{
+ "image": "figure_36__table_1.png",
+ "model": "particle-ai/particle-1:free",
+ "seconds": 62,
+ "result": {
+  "tables": [
+   {
+    "id": 1,
+    "title": "Section II Parts List - Ground and Jumper Cable Assemblies",
+    "box": {
+     "left": 55,
+     "top": 40,
+     "right": 920,
+     "bottom": 330
+    },
+    "columns": [
+     {
+      "name": "(1) ITEM NO",
+      "role": "item"
+     },
+     {
+      "name": "(2) SMR CODE",
+      "role": "other"
+     },
+     {
+      "name": "(3) NSN",
+      "role": "other"
+     },
+     {
+      "name": "(4) CAGEC",
+      "role": "other"
+     },
+     {
+      "name": "(5) PART NUMBER",
+      "role": "part_number"
+     },
+     {
+      "name": "(6) DESCRIPTION AND USABLE ON CODES (UOC)",
+      "role": "description"
+     },
+     {
+      "name": "(7) QT",
+      "role": "quantity"
+     }
+    ],
+    "rows": [
+     {
+      "id": 1,
+      "cells": [
+       "",
+       "",
+       "",
+       "",
+       "",
+       "GROUP 0613 CHASSIS WIRING HARNESS",
+       ""
+      ]
+     },
+     {
+      "id": 2,
+      "cells": [
+       "",
+       "",
+       "",
+       "",
+       "",
+       "FIG.175 GROUND AND JUMPER CABLE ASSEMBLIES",
+       ""
+      ]
+     },
+     {
+      "id": 3,
+      "cells": [
+       "1",
+       "PFOZZ",
+       "6150010831153",
+       "19207",
+       "12276953-2",
+       "CABLE ASSEMBLY,SPEC FUEL TANK GROUND CABLE UOC:DAE,DAF,DAG,DAH,DAL,V18,V19,V20,V21,V22,ZAE, ZAF, ZAG, ZAH, ZAL",
+       "1"
+      ]
+     },
+     {
+      "id": 4,
+      "cells": [
+       "1",
+       "PFOZZ",
+       "6150010829042",
+       "19207",
+       "12276953-1",
+       "LEAD,ELECTRICAL FUEL TANK GROUND CABLE UOC:DAA,DAB,DAC,DAD,DAJ ,DAK,DAW,DAX,V12,V13,V14,V15,V16,V17,V24,V25,ZAA,ZAB,ZAC,ZAD,ZAJ ,ZAK",
+       "1"
+      ]
+     },
+     {
+      "id": 5,
+      "cells": [
+       "2",
+       "PAOZZ",
+       "6150010829040",
+       "19207",
+       "12256098",
+       "LEAD,ELECTRICAL AIR TANK JUMPER CABLE",
+       "1"
+      ]
+     }
+    ]
+   }
+  ],
+  "issues": [
+   {
+    "rowId": 1,
+    "column": 4,
+    "message": "No part number was read."
+   },
+   {
+    "rowId": 2,
+    "column": 4,
+    "message": "No part number was read."
+   },
+   {
+    "rowId": 1,
+    "column": 6,
+    "message": "No quantity was read."
+   },
+   {
+    "rowId": 2,
+    "column": 6,
+    "message": "No quantity was read."
+   },
+   {
+    "rowId": 1,
+    "column": 0,
+    "message": "No item number was read."
+   },
+   {
+    "rowId": 2,
+    "column": 0,
+    "message": "No item number was read."
+   }
+  ],
+  "decisions": [
+   {
+    "kind": "confirmed",
+    "rowId": 1,
+    "reason": "Row 1 is the group heading \"GROUP 0613 CHASSIS WIRING HARNESS\"; item no, part number and qty are blank on the page."
+   },
+   {
+    "kind": "confirmed",
+    "rowId": 2,
+    "reason": "Row 2 is the figure heading \"FIG.175 GROUND AND JUMPER CABLE ASSEMBLIES\"; item no, part number and qty are blank on the page."
+   },
+   {
+    "kind": "changed",
+    "rowId": 3,
+    "column": 6,
+    "from": "",
+    "to": "1",
+    "reason": "QTY column shows 1 for the 12276953-2 line."
+   },
+   {
+    "kind": "changed",
+    "rowId": 4,
+    "column": 6,
+    "from": "",
+    "to": "1",
+    "reason": "QTY column shows 1 for the 12276953-1 line."
+   },
+   {
+    "kind": "changed",
+    "rowId": 5,
+    "column": 6,
+    "from": "",
+    "to": "1",
+    "reason": "QTY column shows 1 for the 12256098 line."
+   }
+  ],
+  "requests": 5
+ }
+}

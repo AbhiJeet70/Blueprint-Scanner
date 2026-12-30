@@ -27,12 +27,12 @@ export default function Home() {
           <h2>How it works</h2>
           <ol>
             <li>
-              <h3>Find</h3>
-              <p>The AI looks at the whole page and marks every table, wherever it sits.</p>
+              <h3>Read</h3>
+              <p>The AI looks at the whole page and copies every table, wherever it sits.</p>
             </li>
             <li>
-              <h3>Read</h3>
-              <p>Each table is cut from the full-size image and read on its own, so small print stays sharp.</p>
+              <h3>Enlarge</h3>
+              <p>Small tables are cut from the full-size image and read again, so small print stays sharp.</p>
             </li>
             <li>
               <h3>Check</h3>

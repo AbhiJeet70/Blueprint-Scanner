@@ -200,7 +200,7 @@ export function Scanner({ live, example }: { live: boolean; example: boolean }) 
           <button type="button" className="main" onClick={() => picker.current?.click()}>Choose an image</button>
           {input}
         </div>
-        <p className="warning">Don’t upload confidential pages. Images are sent to an outside AI service.</p>
+        <p className="warning">Don’t upload confidential pages. Images are sent to an outside AI service. Each visitor gets 3 free scans a day.</p>
         <h2>Or start with one of these</h2>
         <div className="samples">
           <button type="button" onClick={openSaved}>

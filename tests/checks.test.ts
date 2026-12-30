@@ -78,3 +78,10 @@ test("toCsv quotes values and disarms formulas but keeps numbers", () => {
   const t = table(["other", "other", "other"], [["=1+1", 'BOLT, "HEX"', "-5"]]);
   expect(toCsv(t)).toBe('C1,C2,C3\r\n\'=1+1,"BOLT, ""HEX""",-5\r\n');
 });
+
+test("headings inside a table and starred item numbers are not flagged", () => {
+  const columns = (["item", "part_number", "description", "quantity"] as const).map((role) => ({ name: role, role }));
+  const rows = [["", "", "GROUP 0100 ENGINE", ""], ["6", "A-6", "NUT", "1"], ["* 7", "A-7", "PIN", "2"], ["8", "A-8", "CAP", "1"], ["9", "", "BOLT", ""]];
+  const flags = checkTable({ id: 1, title: "", box: null, columns, rows: rows.map((cells, i) => ({ id: i + 1, cells })) });
+  expect([...new Set(flags.map((flag) => flag.rowId))]).toEqual([5]);
+});

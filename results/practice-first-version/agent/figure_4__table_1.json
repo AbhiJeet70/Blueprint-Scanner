@@ -1,0 +1,280 @@
+{
+ "image": "figure_4__table_1.png",
+ "model": "particle-ai/particle-1:free",
+ "seconds": 79,
+ "result": {
+  "tables": [
+   {
+    "id": 1,
+    "title": "Parts List",
+    "box": {
+     "left": 70,
+     "top": 50,
+     "right": 930,
+     "bottom": 440
+    },
+    "columns": [
+     {
+      "name": "ITEM NO",
+      "role": "item"
+     },
+     {
+      "name": "SMR CODE",
+      "role": "other"
+     },
+     {
+      "name": "NSN",
+      "role": "other"
+     },
+     {
+      "name": "CAGEC",
+      "role": "other"
+     },
+     {
+      "name": "PART NUMBER",
+      "role": "part_number"
+     },
+     {
+      "name": "DESCRIPTION AND USABLE ON CODES (UOC)",
+      "role": "description"
+     },
+     {
+      "name": "QTY",
+      "role": "quantity"
+     }
+    ],
+    "rows": [
+     {
+      "id": 1,
+      "cells": [
+       "1",
+       "PAFZZ",
+       "2510011856115",
+       "19207",
+       "12339133",
+       "BRACKET,MOUNT,RESIL R.H.",
+       "1"
+      ]
+     },
+     {
+      "id": 2,
+      "cells": [
+       "2",
+       "PAFZZ",
+       "5305005432419",
+       "80204",
+       "B1821BH038C113N",
+       "SCREW,CAP,HEXAGON H 3/8-16 X 1.25",
+       "8"
+      ]
+     },
+     {
+      "id": 3,
+      "cells": [
+       "3",
+       "PAFZZ",
+       "5310000806004",
+       "96906",
+       "MS27183-14",
+       "WASHER,FLAT 3/8",
+       "16"
+      ]
+     },
+     {
+      "id": 4,
+      "cells": [
+       "4",
+       "PAFZZ",
+       "2510011856112",
+       "19207",
+       "12339132",
+       "BRACKET,ENGINE MOUN L.H.",
+       "1"
+      ]
+     },
+     {
+      "id": 5,
+      "cells": [
+       "5",
+       "PAFZZ",
+       "5310006379541",
+       "96906",
+       "MS35338-46",
+       "WASHER,LOCK 3/8,USE UP TO 1998",
+       "6"
+      ]
+     },
+     {
+      "id": 6,
+      "cells": [
+       "5",
+       "PAFZZ",
+       "5310012067306",
+       "7X677",
+       "11500207",
+       "WASHER,LOCK 10 MM,1999,00,01",
+       "6"
+      ]
+     },
+     {
+      "id": 7,
+      "cells": [
+       "6",
+       "PAFZZ",
+       "5305007813926",
+       "80204",
+       "B1821BH038C100N",
+       "SCREW,CAP,HEXAGON H 3/8-16 X 1.00 USE UP TO 1998",
+       "6"
+      ]
+     },
+     {
+      "id": 8,
+      "cells": [
+       "6",
+       "PAFZZ",
+       "5305013803395",
+       "80204",
+       "B18231B10025NF",
+       "SCREW,CAP,HEXAGON H M10 X 1.5-25MM 1999,00,01",
+       "6"
+      ]
+     },
+     {
+      "id": 9,
+      "cells": [
+       "* 7",
+       "PAFZZ",
+       "5342011899982",
+       "19207",
+       "12339179",
+       "MOUNT,RESILIENT",
+       "2"
+      ]
+     },
+     {
+      "id": 10,
+      "cells": [
+       "8",
+       "PAFZZ",
+       "5310004883889",
+       "96906",
+       "MS51943-39",
+       "NUT,SELF-LOCKING,HE 1/2-13",
+       "13"
+      ]
+     },
+     {
+      "id": 11,
+      "cells": [
+       "9",
+       "PAFZZ",
+       "5310011211703",
+       "06032",
+       "2310-0143-001",
+       "WASHER,FLAT 1/2",
+       "22"
+      ]
+     },
+     {
+      "id": 12,
+      "cells": [
+       "10",
+       "PAFZZ",
+       "2510011856113",
+       "19207",
+       "12338205",
+       "BRACKET,ENGINE MOUN",
+       "1"
+      ]
+     },
+     {
+      "id": 13,
+      "cells": [
+       "11",
+       "PAFZZ",
+       "5305000712081",
+       "80204",
+       "B1821BH050C450N",
+       "SCREW,CAP,HEXAGON H 1/2-13 X 4.50",
+       "7"
+      ]
+     },
+     {
+      "id": 14,
+      "cells": [
+       "12",
+       "PAFZZ",
+       "2510011856114",
+       "19207",
+       "12338183",
+       "BRACKET,ENGINE MOUN R.H.",
+       "1"
+      ]
+     },
+     {
+      "id": 15,
+      "cells": [
+       "13",
+       "PAFZZ",
+       "5340011867173",
+       "19207",
+       "12338163",
+       "BRACKET,ANGLE R.H.",
+       "1"
+      ]
+     },
+     {
+      "id": 16,
+      "cells": [
+       "14",
+       "PAFZZ",
+       "5305009158087",
+       "80204",
+       "B1821BH050C125D",
+       "SCREW,CAP,HEXAGON H 1/2-13 X 1.25",
+       "2"
+      ]
+     },
+     {
+      "id": 17,
+      "cells": [
+       "15",
+       "PAFZZ",
+       "5310009359021",
+       "96906",
+       "MS51943-35",
+       "NUT,SELF-LOCKING,HE 3/8-16",
+       "8"
+      ]
+     }
+    ]
+   }
+  ],
+  "issues": [
+   {
+    "rowId": 6,
+    "column": 3,
+    "message": "The rest of this column is mostly numbers."
+   },
+   {
+    "rowId": 10,
+    "column": 0,
+    "message": "Items between 6 and 8 may be missing."
+   }
+  ],
+  "decisions": [
+   {
+    "kind": "confirmed",
+    "rowId": 6,
+    "reason": "Zoomed view shows CAGEC 7X677 for the second item 5 row; the alphanumeric code is correct as read."
+   },
+   {
+    "kind": "confirmed",
+    "rowId": 10,
+    "reason": "Zoomed view shows item numbers 7 and 8 present on the page, so item 8 for the NUT,SELF-LOCKING row is correct."
+   }
+  ],
+  "requests": 4
+ }
+}

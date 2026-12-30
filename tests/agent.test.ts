@@ -25,15 +25,27 @@ const call = (name: string, args: object, id = name) => ({ name, args: args as R
 const zoom = call("zoom", { left: 0, top: 0, right: 500, bottom: 200 });
 const turn = (...tool_calls: ReturnType<typeof call>[]) => new AIMessage({ content: "", tool_calls });
 
-/** Stand-in models: the first read finds tables, later reads return them in order. */
-function fake(tables: (string[][] | Error | string)[], turns: (AIMessage | Error)[]) {
+type Reply = string[][] | Error | string;
+const tableReply = (rows: Reply) =>
+  rows instanceof Error ? rows : typeof rows === "string" ? new AIMessage(rows) : json({ columns: COLUMNS, rows });
+
+const LARGE = [0, 0, 900, 900];
+const SMALL = [600, 600, 900, 900];
+/** A whole page read in one reply. */
+const pageOf = (tables: string[][][], box: unknown = LARGE) =>
+  json({ tables: tables.map((rows, i) => ({ title: `T${i + 1}`, box, columns: COLUMNS, rows })) });
+
+/** Stand-in models: the whole page is read in one call. */
+const fake = (tables: string[][][] | Error, turns: (AIMessage | Error)[]) =>
+  fakeReplies([tables instanceof Error ? tables : pageOf(tables)], turns);
+/** The whole page cannot be read, so the tables are found first and then read in order. */
+const fakeOneByOne = (tables: Reply[]) =>
+  fakeReplies([
+    new AIMessage("{"), json({ tables: tables.map((_, i) => place(`T${i + 1}`)) }), ...tables.map(tableReply),
+  ], []);
+
+function fakeReplies(replies: (AIMessage | Error)[], turns: (AIMessage | Error)[]) {
   const seen: BaseMessage[][] = [];
-  const replies = [
-    json({ tables: tables.map((_, i) => place(`T${i + 1}`)) }),
-    ...tables.map((rows) =>
-      rows instanceof Error ? rows : typeof rows === "string" ? new AIMessage(rows) : json({ columns: COLUMNS, rows }),
-    ),
-  ];
   const models: Models = {
     read: async () => {
       const reply = replies.shift()!;
@@ -59,17 +71,17 @@ const limit = () =>
   Object.assign(new Error("secret detail"), { status: 429, error: { metadata: { limit_source: "free" } } });
 const busy = () => Object.assign(new Error("secret detail"), { status: 429 });
 
-test("a clean page uses two requests and never wakes the agent", async () => {
+test("a clean page uses one request and never wakes the agent", async () => {
   const { models, seen } = fake([[good]], []);
   const { result } = await collect(models);
-  expect(result).toMatchObject({ requests: 2, issues: [], decisions: [] });
+  expect(result).toMatchObject({ requests: 1, issues: [], decisions: [] });
   expect(seen).toHaveLength(0);
 });
 
 test("several tables are read, with row ids that never clash", async () => {
   const { result } = await collect(fake([[good], [good, ["2", "A-2", "3"]]], []).models);
   expect(result.tables.map((table) => table.rows.map((row) => row.id))).toEqual([[1], [2, 3]]);
-  expect(result.requests).toBe(3);
+  expect(result.requests).toBe(1);
 });
 
 test("a page without tables ends early with an empty result", async () => {
@@ -79,9 +91,38 @@ test("a page without tables ends early with an empty result", async () => {
 });
 
 test("one unreadable table does not cost the others", async () => {
-  const { events, result } = await collect(fake(['{"columns":[', [good]], []).models);
+  const { events, result } = await collect(fakeOneByOne(['{"columns":[', [good]]).models);
   expect(result.tables).toHaveLength(1);
   expect(JSON.stringify(events)).toContain("Could not read “T1”");
+});
+
+test("a page that cannot be read at once is read table by table", async () => {
+  const { result } = await collect(fakeOneByOne([[good], [good]]).models);
+  expect(result.tables.map((table) => table.rows.map((row) => row.id))).toEqual([[1], [2]]);
+  expect(result.requests).toBe(4);
+  const slow = fakeReplies([new Error("timed out"), json({ tables: [place("T1")] }), tableReply([good])], []);
+  expect((await collect(slow.models)).result.tables).toHaveLength(1);
+});
+
+test("a small table is read again, enlarged", async () => {
+  const { models } = fakeReplies([pageOf([[good]], SMALL), tableReply([["1", "23700", "1"]])], []);
+  const { result } = await collect(models);
+  expect(result.tables[0]!.rows).toEqual([{ id: 1, cells: ["1", "23700", "1"] }]);
+  expect(result.requests).toBe(2);
+});
+
+test("a closer look that loses rows or fails never replaces the first reading", async () => {
+  const two = [good, ["2", "A-2", "3"]];
+  for (const closer of [[good], "not json", limit()]) {
+    const { events, result } = await collect(fakeReplies([pageOf([two], SMALL), tableReply(closer)], []).models);
+    expect(result.tables[0]!.rows.map((row) => row.cells)).toEqual(two);
+    expect(JSON.stringify(events)).toContain("Kept the first reading");
+  }
+});
+
+test("a table is kept when its place on the page is unclear", async () => {
+  const { result } = await collect(fakeReplies([pageOf([[good]], "top left")], []).models);
+  expect(result.tables).toMatchObject([{ box: null, rows: [{ cells: good }] }]);
 });
 
 test("the agent zooms, sees the crop, then fixes the cell", async () => {
@@ -93,7 +134,7 @@ test("the agent zooms, sees the crop, then fixes the cell", async () => {
   expect(result.decisions).toEqual([
     { kind: "changed", rowId: 2, column: 1, from: "231O5", to: "23105", reason: "It is a zero." },
   ]);
-  expect(result.requests).toBe(4);
+  expect(result.requests).toBe(3);
   expect(JSON.stringify(seen[1]!.at(-1)!.content)).toContain("data:image/jpeg;base64,");
 });
 
@@ -131,11 +172,11 @@ test("tables survive when the free limit runs out halfway", async () => {
 
 test("failures before any table are reported, not repaired", async () => {
   const last = async (models: Models) => (await collect(models)).events.at(-1);
-  expect(await last(fake(['{"columns":['], []).models)).toEqual({
+  expect(await last(fakeOneByOne(['{"columns":[']).models)).toEqual({
     type: "error", message: "The AI's reply was not a usable table. Please try again.",
   });
-  expect(JSON.stringify(await last(fake([limit()], []).models))).toContain("free AI limit");
-  expect(JSON.stringify(await last(fake([busy()], []).models))).toContain("models are busy");
+  expect(JSON.stringify(await last(fake(limit(), []).models))).toContain("free AI limit");
+  expect(JSON.stringify(await last(fake(busy(), []).models))).toContain("models are busy");
 });
 
 test("images are checked, and crops stay inside the page", async () => {

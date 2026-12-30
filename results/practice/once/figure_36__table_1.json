@@ -1,0 +1,150 @@
+{
+ "image": "figure_36__table_1.png",
+ "model": "particle-ai/particle-1:free",
+ "seconds": 32,
+ "result": {
+  "tables": [
+   {
+    "id": 1,
+    "title": "",
+    "box": {
+     "left": 0,
+     "top": 0,
+     "right": 1000,
+     "bottom": 1000
+    },
+    "columns": [
+     {
+      "name": "ITEM NO",
+      "role": "item"
+     },
+     {
+      "name": "SMR CODE",
+      "role": "other"
+     },
+     {
+      "name": "NSN",
+      "role": "other"
+     },
+     {
+      "name": "CAGEC",
+      "role": "other"
+     },
+     {
+      "name": "PART NUMBER",
+      "role": "part_number"
+     },
+     {
+      "name": "DESCRIPTION AND USABLE ON CODES (UOC)",
+      "role": "description"
+     },
+     {
+      "name": "QTY",
+      "role": "quantity"
+     }
+    ],
+    "rows": [
+     {
+      "id": 1,
+      "cells": [
+       "1",
+       "PFOZZ",
+       "6150010831153",
+       "19207",
+       "12276953-2",
+       "CABLE ASSEMBLY,SPEC FUEL TANK GROUND CABLE UOC:DAE,DAF,DAG,DAH,DAL,V18,V19,V20,V21,V22,ZAE, ZAF, ZAG, ZAH, ZAL",
+       "1"
+      ]
+     },
+     {
+      "id": 2,
+      "cells": [
+       "1",
+       "PFOZZ",
+       "6150010829042",
+       "19207",
+       "12276953-1",
+       "LEAD,ELECTRICAL FUEL TANK GROUND CABLE UOC:DAA,DAB,DAC,DAD,DAJ,DAK,DAW,DAX,V12,V13,V14,V15,V16,V17,V24,V25,ZAA,ZAB,ZAC,ZAD,ZAJ,ZAK",
+       "1"
+      ]
+     },
+     {
+      "id": 3,
+      "cells": [
+       "2",
+       "PAOZZ",
+       "6150010829040",
+       "19207",
+       "12256098",
+       "LEAD,ELECTRICAL AIR TANK JUMPER CABLE",
+       "1"
+      ]
+     },
+     {
+      "id": 4,
+      "cells": [
+       "3",
+       "PFOZZ",
+       "6150010835479",
+       "19207",
+       "12256099",
+       "LEAD,ELECTRICAL AIR TANK GROUND CABLE",
+       "1"
+      ]
+     },
+     {
+      "id": 5,
+      "cells": [
+       "4",
+       "PFOZZ",
+       "6150011016741",
+       "19207",
+       "10938046-1",
+       "CABLE ASSEMBLY,SPEC HEAD LAMP GROUND",
+       "1"
+      ]
+     },
+     {
+      "id": 6,
+      "cells": [
+       "5",
+       "PFOZZ",
+       "6150011310141",
+       "19207",
+       "12256427-3",
+       "CABLE ASSEMBLY,SPEC CIRCUIT BREAKER TO BATTERY SWITCH",
+       "1"
+      ]
+     },
+     {
+      "id": 7,
+      "cells": [
+       "6",
+       "PFOZZ",
+       "6150010823818",
+       "19207",
+       "7363004-1",
+       "CABLE ASSEMBLY,SPEC AIR TANK JUMPER UOC:V39",
+       "1"
+      ]
+     },
+     {
+      "id": 8,
+      "cells": [
+       "7",
+       "PFOZZ",
+       "6150011308102",
+       "19207",
+       "7363005-1",
+       "CABLE ASSEMBLY,SPEC FLOODLIGHT SWITCH LEAD UOC:V39",
+       "1"
+      ]
+     }
+    ]
+   }
+  ],
+  "issues": [],
+  "decisions": [],
+  "requests": 1
+ }
+}

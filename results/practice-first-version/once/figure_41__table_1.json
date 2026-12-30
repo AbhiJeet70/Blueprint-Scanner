@@ -1,0 +1,234 @@
+{
+ "image": "figure_41__table_1.png",
+ "model": "particle-ai/particle-1:free",
+ "seconds": 70,
+ "result": {
+  "tables": [
+   {
+    "id": 1,
+    "title": "",
+    "box": {
+     "left": 0,
+     "top": 0,
+     "right": 1000,
+     "bottom": 1000
+    },
+    "columns": [
+     {
+      "name": "ITEM NO",
+      "role": "item"
+     },
+     {
+      "name": "SMR CODE",
+      "role": "other"
+     },
+     {
+      "name": "NSN",
+      "role": "other"
+     },
+     {
+      "name": "CAGEC",
+      "role": "other"
+     },
+     {
+      "name": "PART NUMBER",
+      "role": "part_number"
+     },
+     {
+      "name": "DESCRIPTION AND USABLE ON CODES (UOC)",
+      "role": "description"
+     },
+     {
+      "name": "QTY",
+      "role": "quantity"
+     }
+    ],
+    "rows": [
+     {
+      "id": 1,
+      "cells": [
+       "1",
+       "PAFZZ",
+       "5306012371166",
+       "15434",
+       "3900633",
+       "BOLT,MACHINE UOC:ZAA,ZAB,ZAC,ZAD,ZAE,ZAF, ZAG,ZAH, ZAJ,ZAK,ZAL",
+       "6"
+      ]
+     },
+     {
+      "id": 2,
+      "cells": [
+       "2",
+       "PAFZZ",
+       "3040013216365",
+       "15434",
+       "3916193",
+       "HOUSING,MECHANICAL UOC:ZAA,ZAB,ZAC,ZAD,ZAE,ZAF,ZAG,ZAH, ZAJ,ZAK,ZAL",
+       "1"
+      ]
+     },
+     {
+      "id": 3,
+      "cells": [
+       "3",
+       "PAFZZ",
+       "5330013212053",
+       "15434",
+       "3917780",
+       "GASKET PART OF KIT P/N 3802389 PART OF KIT P/N 3802389 UOC:ZAA,ZAB,ZAC,ZAD,ZAE,ZAF,ZAG,ZAH, ZAJ,ZAK,ZAL",
+       "1"
+      ]
+     },
+     {
+      "id": 4,
+      "cells": [
+       "4",
+       "PAFZZ",
+       "4730012810812",
+       "15434",
+       "3906619",
+       "PLUG,PIPE PART OF KIT P/N 3909415 UOC:ZAA,ZAB,ZAC,ZAD,ZAE,ZAF,ZAG,ZAH, ZAJ,ZAK,ZAL",
+       "3"
+      ]
+     },
+     {
+      "id": 5,
+      "cells": [
+       "5",
+       "PAFZZ",
+       "330013173213",
+       "15434",
+       "3929253",
+       "GASKET PART OF KIT P/N 3802389 PART OF KIT P/N 3802389 UOC:ZAA,ZAB,ZAC,ZAD,ZAE,ZAF,ZAG,ZAH, ZAJ,ZAK,ZAL",
+       "1"
+      ]
+     },
+     {
+      "id": 6,
+      "cells": [
+       "6",
+       "PAFZZ",
+       "5342012750384",
+       "15434",
+       "3919683",
+       "HOUSNG,TIMING PIN UOC:ZAA,ZAB,ZAC,ZAD,ZAE,ZAF,ZAG,ZAH, ZAJ,ZAK,ZAL",
+       "1"
+      ]
+     },
+     {
+      "id": 7,
+      "cells": [
+       "7",
+       "PAFZZ",
+       "5330012916537",
+       "15434",
+       "3913994",
+       "PACKING,PREFORMED PART OF KIT P/N 3802389 PART OF KIT P/N 3802389 UOC:ZAA,ZAB,ZAC,ZAD,ZAE,ZAF,ZAG,ZAH, ZAJ,ZAK,ZAL",
+       "1"
+      ]
+     },
+     {
+      "id": 8,
+      "cells": [
+       "8",
+       "PAFZZ",
+       "3040011891760",
+       "15434",
+       "3903924",
+       "SHAFT,SHOULDERED UOC:ZAA,ZAB,ZAC,ZAD,ZAE,ZAF,ZAG,ZAH, ZAJ,ZAK,ZAL",
+       "1"
+      ]
+     },
+     {
+      "id": 9,
+      "cells": [
+       "9",
+       "PAFZZ",
+       "5365011880954",
+       "15434",
+       "3904849",
+       "RING,RETAINING UOC:ZAA,ZAB,ZAC,ZAD,ZAE,ZAF,ZAG,ZAH, ZAJ,ZAK,ZAL",
+       "1"
+      ]
+     },
+     {
+      "id": 10,
+      "cells": [
+       "10",
+       "PAFZZ",
+       "5305012632708",
+       "15434",
+       "3907998",
+       "SCREW,MACHINE UOC:ZAA,ZAB,ZAC,ZAD,ZAE,ZAF,ZAG,ZAH, ZAJ,ZAK,ZAL",
+       "2"
+      ]
+     },
+     {
+      "id": 11,
+      "cells": [
+       "11",
+       "PAFZZ",
+       "5330012636179",
+       "15434",
+       "3915772",
+       "GASKET PART OF KIT P/N 3802389 PART OF KIT P/N 3802389 UOC:ZAA,ZAB,ZAC,ZAD,ZAE,ZAF,ZAG,ZAH, ZAJ,ZAK,ZAL",
+       "1"
+      ]
+     },
+     {
+      "id": 12,
+      "cells": [
+       "12",
+       "PAFZZ",
+       "2835012712510",
+       "15434",
+       "3915074",
+       "HOUSING,GEARBOX,TUR UOC:ZAA,ZAB,ZAC,ZAD,ZAE,ZAF,ZAG,ZAH, ZAJ,ZAK,ZAL",
+       "1"
+      ]
+     },
+     {
+      "id": 13,
+      "cells": [
+       "13",
+       "PAFZZ",
+       "5305012744404",
+       "15434",
+       "3902116",
+       "SCREW,CAP,HEXAGON H UOC:ZAA,ZAB,ZAC,ZAD,ZAE,ZAF,ZAG,ZAH, ZAJ,ZAK,ZAL",
+       "4"
+      ]
+     },
+     {
+      "id": 14,
+      "cells": [
+       "14",
+       "PAFZZ",
+       "5305012374915",
+       "15434",
+       "3900629",
+       "SCREW,CAP,HEXAGON H UOC:ZAA,ZAB,ZAC,ZAD,ZAE,ZAF,ZAG,ZAH, ZAJ,ZAK,ZAL",
+       "17"
+      ]
+     },
+     {
+      "id": 15,
+      "cells": [
+       "15",
+       "AFZZ",
+       "5330012721108",
+       "5434",
+       "3353977",
+       "SEAL,PLAIN PART OF KIT P/N 3802389",
+       "1"
+      ]
+     }
+    ]
+   }
+  ],
+  "issues": [],
+  "decisions": [],
+  "requests": 1
+ }
+}

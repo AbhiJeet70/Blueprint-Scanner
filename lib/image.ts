@@ -34,6 +34,14 @@ export const overview = (image: Buffer) =>
     .jpeg({ quality: 85 })
     .toBuffer();
 
+export const FULL_PAGE: Box = { left: 0, top: 0, right: 1000, bottom: 1000 };
+
+/** Is the longest side of this region under half of the page's? Then a crop at least doubles its print. */
+export async function isSmall(image: Buffer, { left, top, right, bottom }: Box): Promise<boolean> {
+  const { width, height } = await sharp(image).metadata();
+  return Math.max((right - left) * width, (bottom - top) * height) < 500 * Math.max(width, height);
+}
+
 /** Cut a region out of the full-size page and enlarge it if it is small. */
 export async function cropImage(image: Buffer, box: Box, margin = 0): Promise<Buffer> {
   const { width, height } = await sharp(image).metadata();

@@ -1,0 +1,76 @@
+import { createHash } from "node:crypto";
+import { Redis } from "@upstash/redis";
+
+/** How often one visitor may use the AI in a day (UTC). All visitors share one small free quota. */
+export const DAILY = { scan: 3, question: 10 } as const;
+export type Use = keyof typeof DAILY;
+
+/** Adds one to a count and returns the new total. */
+export type Counter = (key: string) => Promise<number>;
+
+const hasRedis = () => Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
+
+export function memoryCounter(): Counter {
+  const counts = new Map<string, number>();
+  return async (key) => {
+    if (counts.size >= 10_000) counts.clear();
+    const count = (counts.get(key) ?? 0) + 1;
+    counts.set(key, count);
+    return count;
+  };
+}
+
+function redisCounter(): Counter {
+  const redis = new Redis({
+    url: process.env.UPSTASH_REDIS_REST_URL!,
+    token: process.env.UPSTASH_REDIS_REST_TOKEN!,
+    retry: { retries: 1 },
+    signal: () => AbortSignal.timeout(3_000),
+  });
+  return async (key) => {
+    // The count deletes itself after a day.
+    const [count] = await redis.multi().incr(key).expire(key, 86_400).exec<[number, number]>();
+    return count;
+  };
+}
+
+// Without a database, each copy of the app keeps its own count, so the limit is only approximate.
+const inMemory = memoryCounter();
+let shared: Counter | undefined;
+
+/** One home or phone line often has a whole block of IPv6 addresses, so only the first half counts. */
+export function network(address: string): string {
+  if (!address.includes(":")) return address;
+  const mapped = address.match(/:(\d+\.\d+\.\d+\.\d+)$/);
+  if (mapped) return mapped[1]!;
+  const [head = "", tail] = address.toLowerCase().split("::");
+  const start = head.split(":").filter(Boolean);
+  const end = tail?.split(":").filter(Boolean) ?? [];
+  const zeros = tail === undefined ? [] : Array<string>(Math.max(0, 8 - start.length - end.length)).fill("0");
+  return [...start, ...zeros, ...end].slice(0, 4).map((part) => part.replace(/^0+(?=.)/, "")).join(":");
+}
+
+/** Count one use. Returns a message if the visitor has none left today, or null if they may go on. */
+export async function useOne(request: Request, use: Use, counter?: Counter, now = new Date()): Promise<string | null> {
+  // Vercel sets this header itself, so a visitor cannot choose it. It is absent on a developer's computer.
+  const address = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
+  if (!address) return null;
+
+  const day = now.toISOString().slice(0, 10);
+  // Only a scrambled form of the address is kept, and it changes every day.
+  const secret = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.OPENROUTER_API_KEY || "";
+  const visitor = createHash("sha256").update(`${secret}|${day}|${network(address)}`).digest("hex").slice(0, 32);
+  const key = `${use}:${day}:${visitor}`;
+
+  let count: number;
+  try {
+    count = await (counter ?? (hasRedis() ? (shared ??= redisCounter()) : inMemory))(key);
+  } catch (error) {
+    console.error("[limit]", (error as Error)?.name);
+    count = await inMemory(key);
+  }
+  if (count <= DAILY[use]) return null;
+  return use === "scan"
+    ? `You have used today's ${DAILY.scan} free scans. The saved examples still work, and you can scan again tomorrow.`
+    : `You have used today's ${DAILY.question} free questions. Please come back tomorrow.`;
+}

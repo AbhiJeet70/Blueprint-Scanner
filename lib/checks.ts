@@ -16,6 +16,11 @@ export function checkTable(table: Table): Issue[] {
   const item = position("item");
   const part = position("part_number");
 
+  // A row with nothing but a description is a heading inside the table, not a part.
+  const isHeading = columns.map(({ role }) => role).includes("description") && columns.length > 2
+    ? (cells: string[]) => cells.every((cell, i) => Boolean(cell.trim()) === (columns[i]?.role === "description"))
+    : () => false;
+
   for (const row of rows)
     if (row.cells.length !== columns.length)
       issues.push({
@@ -32,6 +37,7 @@ export function checkTable(table: Table): Issue[] {
     const mostlyNumbers = filled.length >= 6 && numbers / filled.length >= 0.85;
 
     rows.forEach((row, r) => {
+      if (isHeading(row.cells)) return;
       const value = values[r]!;
       const add = (message: string) => issues.push({ rowId: row.id, column: index, message });
 
@@ -56,7 +62,9 @@ export function checkTable(table: Table): Issue[] {
   if (item >= 0) {
     let previous: number | null = null;
     for (const row of rows) {
-      const text = (row.cells[item] ?? "").trim();
+      if (isHeading(row.cells)) continue;
+      // Some manuals put a star before the number of a changed row.
+      const text = (row.cells[item] ?? "").replace(/^[\s*]+/, "").trim();
       const add = (message: string) => issues.push({ rowId: row.id, column: item, message });
       const value: number = /^\d+/.test(text) ? Number.parseInt(text, 10) : Number.NaN;
       if (!text) add("No item number was read.");

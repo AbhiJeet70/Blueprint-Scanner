@@ -1,6 +1,8 @@
-import { fail, isOwnPage, streamLines } from "@/lib/http";
+import { beforeCutoff, fail, isOwnPage, streamLines } from "@/lib/http";
 import { MAX_UPLOAD_BYTES, prepareImage } from "@/lib/image";
+import { useOne } from "@/lib/limit";
 import { isLive, openRouterModels } from "@/lib/model";
+import { readOnce } from "@/lib/once";
 import { run } from "@/lib/run";
 
 export const runtime = "nodejs";
@@ -22,5 +24,13 @@ export async function POST(request: Request) {
     return fail(400, known ? (error as Error).message : "The upload could not be read.");
   }
 
-  return streamLines(run(image, openRouterModels(request.signal)));
+  // Counted only once the image is known to be good.
+  const used = await useOne(request, "scan");
+  if (used) return fail(429, used);
+
+  const models = openRouterModels(beforeCutoff(request));
+  // Only for scripts/measure-agent.ts, on a developer's own computer.
+  if (process.env.NODE_ENV === "development" && request.headers.get("x-read") === "once")
+    return streamLines(readOnce(image, models));
+  return streamLines(run(image, models));
 }

@@ -1,0 +1,305 @@
+{
+ "image": "figure_24__table_1.png",
+ "model": "particle-ai/particle-1:free",
+ "seconds": 114,
+ "result": {
+  "tables": [
+   {
+    "id": 1,
+    "title": "Section II. REPAIR PARTS LIST",
+    "box": {
+     "left": 125,
+     "top": 125,
+     "right": 930,
+     "bottom": 885
+    },
+    "columns": [
+     {
+      "name": "FIG NO.",
+      "role": "other"
+     },
+     {
+      "name": "ITEM NO.",
+      "role": "item"
+     },
+     {
+      "name": "SMR CODE",
+      "role": "other"
+     },
+     {
+      "name": "NATIONAL STOCK NUMBER",
+      "role": "other"
+     },
+     {
+      "name": "CAGE",
+      "role": "other"
+     },
+     {
+      "name": "PART NUMBER",
+      "role": "part_number"
+     },
+     {
+      "name": "DESCRIPTION",
+      "role": "description"
+     },
+     {
+      "name": "UM",
+      "role": "other"
+     },
+     {
+      "name": "QTY INC IN UNIT",
+      "role": "quantity"
+     }
+    ],
+    "rows": [
+     {
+      "id": 1,
+      "cells": [
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "GROUP 0601 24V ALTERNATOR MOUNTING",
+       "",
+       ""
+      ]
+     },
+     {
+      "id": 2,
+      "cells": [
+       "53",
+       "1",
+       "PBOZZ",
+       "5340-01-336-7841",
+       "45152",
+       "1871610",
+       "BAR, ALTERNATOR ADJ",
+       "EA",
+       "1"
+      ]
+     },
+     {
+      "id": 3,
+      "cells": [
+       "53",
+       "2",
+       "PAOZZ",
+       "5310-00-763-8921",
+       "96906",
+       "MS51967-23",
+       "NUT, HEX 3/4-10",
+       "EA",
+       "2"
+      ]
+     },
+     {
+      "id": 4,
+      "cells": [
+       "53",
+       "3",
+       "PAOZZ",
+       "5340-01-336-7001",
+       "45152",
+       "1853160",
+       "CONNECTOR, ROD END",
+       "EA",
+       "1"
+      ]
+     },
+     {
+      "id": 5,
+      "cells": [
+       "53",
+       "4",
+       "PAOZZ",
+       "5310-00-584-7888",
+       "96906",
+       "MS35338-51",
+       "WASHER, LOCK 3/4",
+       "EA",
+       "1"
+      ]
+     },
+     {
+      "id": 6,
+      "cells": [
+       "53",
+       "5",
+       "PAOZZ",
+       "5310-00-209-0965",
+       "96906",
+       "MS35338-47",
+       "WASHER, LOCK 7/16",
+       "EA",
+       "4"
+      ]
+     },
+     {
+      "id": 7,
+      "cells": [
+       "53",
+       "6",
+       "PAOZZ",
+       "5305-00-071-2055",
+       "80204",
+       "B18216H044C150N",
+       "SCREW, CAP, HEX 7/16-14 X 1/2",
+       "EA",
+       "4"
+      ]
+     },
+     {
+      "id": 8,
+      "cells": [
+       "53",
+       "7",
+       "PAOZZ",
+       "5305-01-032-2312",
+       "80204",
+       "B18218H050C600N",
+       "SCREW, CAP, HEX 1/2-13 X 6",
+       "EA",
+       "1"
+      ]
+     },
+     {
+      "id": 9,
+      "cells": [
+       "53",
+       "8",
+       "PBOZZ",
+       "5340-01-336-6032",
+       "45152",
+       "1800990",
+       "BRACKET, ALTERNATOR",
+       "EA",
+       "1"
+      ]
+     },
+     {
+      "id": 10,
+      "cells": [
+       "53",
+       "9",
+       "PAOZZ",
+       "5310-01-342-8595",
+       "45152",
+       "1598030",
+       "NUT, SELF-LOCKING 1/2-13",
+       "EA",
+       "1"
+      ]
+     },
+     {
+      "id": 11,
+      "cells": [
+       "53",
+       "10",
+       "PAOZZ",
+       "3030-01-387-5760",
+       "24161",
+       "8136-3655",
+       "VEE-BELT SET (TEMP > -37 DEG F)",
+       "EA",
+       "1"
+      ]
+     },
+     {
+      "id": 12,
+      "cells": [
+       "53",
+       "11",
+       "PAOZZ",
+       "5305-01-288-1286",
+       "45152",
+       "25906AX",
+       "SCREW, CAP, HEX 1/2-20 X 1 1/2",
+       "EA",
+       "1"
+      ]
+     },
+     {
+      "id": 13,
+      "cells": [
+       "53",
+       "12",
+       "PAOZZ",
+       "5310-00-584-5272",
+       "96906",
+       "MS35338-48",
+       "WASHER, LOCK 1/2",
+       "EA",
+       "1"
+      ]
+     },
+     {
+      "id": 14,
+      "cells": [
+       "53",
+       "13",
+       "PAOZZ",
+       "5310-00-809-5997",
+       "96906",
+       "MS27183-17",
+       "WASHER, FLAT 1/2",
+       "EA",
+       "2"
+      ]
+     }
+    ]
+   }
+  ],
+  "issues": [
+   {
+    "rowId": 1,
+    "column": 0,
+    "message": "This cell is blank, but the rest of the column is mostly filled."
+   },
+   {
+    "rowId": 1,
+    "column": 2,
+    "message": "This cell is blank, but the rest of the column is mostly filled."
+   },
+   {
+    "rowId": 1,
+    "column": 3,
+    "message": "This cell is blank, but the rest of the column is mostly filled."
+   },
+   {
+    "rowId": 1,
+    "column": 4,
+    "message": "This cell is blank, but the rest of the column is mostly filled."
+   },
+   {
+    "rowId": 1,
+    "column": 5,
+    "message": "No part number was read."
+   },
+   {
+    "rowId": 1,
+    "column": 7,
+    "message": "This cell is blank, but the rest of the column is mostly filled."
+   },
+   {
+    "rowId": 1,
+    "column": 8,
+    "message": "No quantity was read."
+   },
+   {
+    "rowId": 1,
+    "column": 1,
+    "message": "No item number was read."
+   }
+  ],
+  "decisions": [
+   {
+    "kind": "confirmed",
+    "rowId": 1,
+    "reason": "Row 1 is a group heading; only DESCRIPTION has text, all other cells are blank on the page as read."
+   }
+  ],
+  "requests": 4
+ }
+}

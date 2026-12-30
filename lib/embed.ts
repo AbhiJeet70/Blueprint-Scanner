@@ -1,3 +1,5 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { FeatureExtractionPipeline } from "@huggingface/transformers";
 
 /** A small open model from Hugging Face (MIT licence). It runs inside this app. */
@@ -9,7 +11,11 @@ let loading: Promise<FeatureExtractionPipeline> | undefined;
 
 function load(): Promise<FeatureExtractionPipeline> {
   loading ??= import("@huggingface/transformers")
-    .then(({ pipeline }) => pipeline("feature-extraction", MODEL, { revision: REVISION, dtype: "q8" }))
+    .then(({ env, pipeline }) => {
+      // On Vercel, only the temporary folder can be written to.
+      if (process.env.VERCEL) env.cacheDir = join(tmpdir(), "models");
+      return pipeline("feature-extraction", MODEL, { revision: REVISION, dtype: "q8" });
+    })
     .catch((error: unknown) => {
       loading = undefined; // Let the next question try again.
       throw error;

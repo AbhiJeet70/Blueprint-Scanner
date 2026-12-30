@@ -7,6 +7,9 @@ export function isOwnPage(request: Request): boolean {
   return Boolean(origin && URL.canParse(origin) && new URL(origin).host === host);
 }
 
+/** Stops a little before the host would, so that work already done can still be sent. */
+export const beforeCutoff = (request: Request) => AbortSignal.any([request.signal, AbortSignal.timeout(280_000)]);
+
 /** Send events to the page as they happen, one JSON object per line. */
 export function streamLines(events: AsyncGenerator<unknown>): Response {
   const encoder = new TextEncoder();

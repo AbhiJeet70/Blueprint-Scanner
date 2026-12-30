@@ -19,17 +19,18 @@ It works on parts lists (bills of materials), wire lists, revision tables and ot
 
 ```mermaid
 flowchart LR
-  A[Page image] --> B[Find the tables]
-  B --> C[Read each table]
-  C --> D[Check with plain rules]
+  A[Page image] --> B[Read the whole page]
+  B -->|small tables| C[Read again, enlarged]
+  B --> D[Check with plain rules]
+  C --> D
   D -->|nothing flagged| G[Person reviews]
   D -->|rows flagged| E[Agent decides what to do]
   E -->|zoom, fix, confirm or ask| D
   E -->|out of turns| G
 ```
 
-1. **Find.** The AI looks at the whole page and marks each table.
-2. **Read.** Each table is cut from the full-size image and read separately, so small print stays sharp. Its own column headings are kept.
+1. **Read.** The AI copies every table on the page in one request and keeps the column headings.
+2. **Enlarge.** Small tables are cut from the full-size image and read again, so small print is sharp. If that loses any rows or columns, the first reading is kept.
 3. **Check.** Ordinary code looks for blank quantities, missing item numbers, repeated rows, a letter in a column of numbers and similar signs of trouble.
 4. **Look again.** If rows are flagged, the agent chooses its next step: zoom in, fix a cell, confirm the row or ask a person.
 5. **Review.** Anything still in doubt, and anything the agent changed, is highlighted for you.
@@ -80,6 +81,12 @@ The checks notice values that look odd. They cannot notice a wrong value that lo
 
 On 1,007 rows of correct answers from [Enginuity Bench](https://huggingface.co/datasets/enginuity2025/enginuity-bench), the checks flagged 65. Most of those were cells that really are blank in the answers.
 
+### Does the agent help?
+
+I do not know yet. On four practice pages with 53 rows, one simple AI call on the whole page got all 53 right. The first version of this app got 47, because it cut one table off when it cropped the page. The app now reads the whole page first. I am testing the new version on 52 public tables that I did not use while building it.
+
+I found three mistakes in the public answer key, listed in [`results/key-fixes.json`](results/key-fixes.json), and score both with and without them corrected.
+
 ## Run it
 
 You need Node.js 22 or newer.
@@ -91,7 +98,7 @@ npm run dev
 
 Open http://localhost:3000. The saved example works without a key.
 
-To read new images, copy `.env.example` to `.env.local` and add an [OpenRouter](https://openrouter.ai/settings/keys) key. The default model is free, with a daily limit. If it is busy, OpenRouter tries two free backups from other companies, and the app waits and asks again. One page uses at least two AI requests: one to find the tables, and one for each table.
+To read new images, copy `.env.example` to `.env.local` and add an [OpenRouter](https://openrouter.ai/settings/keys) key. The default model is free, with a daily limit. If it is busy, OpenRouter tries two free backups from other companies, and the app waits and asks again. A page uses one AI request, plus one for each small table and up to three if rows are flagged.
 
 To use the Manuals page, build its search file once. This takes about a minute:
 
@@ -105,13 +112,18 @@ If `UPSTASH_VECTOR_REST_URL` and `UPSTASH_VECTOR_REST_TOKEN` are set, this also 
 npm test
 ```
 
+## Put it online
+
+The app runs on Vercel's free plan. Import the repository and add the variables from `.env.example`, with the keys marked as secret. Each visitor gets 3 scans and 10 questions a day, because everyone shares one free AI quota. The counts are kept in Upstash Redis if it is set up. Without it, the limit is only approximate.
+
 ## Privacy
 
-Images are sent to an outside AI service, so do not upload confidential pages. The app itself does not store images, questions or results.
+Images are sent to an outside AI service, so do not upload confidential pages. The app itself does not store images, questions or results. To count daily use, it keeps a scrambled form of your internet address, which changes each day and is deleted a day after you last use it.
 
 ## What comes next
 
-- Measure accuracy on 60 public tables, with and without the agent
+- Finish the test on 52 public tables
+- Let people ask for the information they need from a page
 - Read PDF files
 
 ## Sources
