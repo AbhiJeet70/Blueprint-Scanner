@@ -66,8 +66,8 @@ I tested the search with the 60 public questions in Enginuity Bench. Ten could n
 
 | | Top 1 | Top 3 | Top 5 |
 |---|---|---|---|
-| Right truck chosen | 24 | 37 | 40 |
-| All four manuals | 9 | 17 | 20 |
+| Right truck chosen | 24 | 36 | 40 |
+| All four manuals | 9 | 16 | 20 |
 
 The trucks have many of the same assemblies, and most questions do not name a truck, so the page asks for one. I compared seven ways to search on these same questions and kept one of the best, so expect new questions to do a little worse. These counts use the local file; Upstash can return slightly different pages. They measure the search only. I have not measured the written answers, and they can leave things out, so check the pages shown with each answer.
 
@@ -88,7 +88,11 @@ On 1,007 rows of correct answers from [Enginuity Bench](https://huggingface.co/d
 
 I do not know yet. On four practice pages with 53 rows, one simple AI call on the whole page got all 53 right. The first version of this app got 47, because it cut one table off when it cropped the page. The app now reads the whole page first. I am testing the new version on 52 public tables that I did not use while building it.
 
-I found three mistakes in the public answer key, listed in [`results/key-fixes.json`](results/key-fixes.json), and score both with and without them corrected.
+### Is the answer key right?
+
+Not always. An AI model, Claude Sonnet 4.5, wrote the answers in Enginuity Bench, and an AI that reads the page correctly can be marked wrong. I compared the part numbers of 58 different tables with the text of their manual pages. Where they differed, I looked at the page image. **78 of 944 part numbers did not match the page**, and 41 quantities were missing or in the wrong column.
+
+The 104 corrected rows are in [`results/key-fixes.json`](results/key-fixes.json). Readings are scored both with the published answers and with the corrected ones. The page wins even where the manual itself has a typing mistake. I did not check every quantity or any description, so a few mistakes may be left.
 
 ## Run it
 
@@ -152,7 +156,7 @@ To try accounts without any outside service, run `node scripts/local-accounts.ts
 
 ## Sources
 
-The manuals are TM 9-2320-280-24P, TM 9-2320-360-24P, TM 9-2320-272-24P-1 and TM 9-2320-283-24P, all marked "Approved for public release; distribution is unlimited". Their tables come from Enginuity Bench, where an AI read them. I kept a row only if its part number is also in the PDF's own text, and dropped the rest.
+The manuals are TM 9-2320-280-24P, TM 9-2320-360-24P, TM 9-2320-272-24P-1 and TM 9-2320-283-24P, all marked "Approved for public release; distribution is unlimited". Their tables come from Enginuity Bench, where an AI read them. I corrected the rows listed in `results/key-fixes.json`, moved quantities that were one column too early, and then kept a row only if its part number is also in the PDF's own text.
 
 The two images in `public/samples/` are from Enginuity Bench, by Kumar, Motiyani, Kasturi, Seefried, Movva and Ghosal (2026), [doi:10.57967/hf/8702](https://doi.org/10.57967/hf/8702), shared under [Apache 2.0](LICENSES/Apache-2.0.txt). I put each drawing next to its parts list, as in the printed manual, and did not change the contents. The saved reading of the engine mounts is from Particle 1, which read the parts list page on its own in December 2026.
 

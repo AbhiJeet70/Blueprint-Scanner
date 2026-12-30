@@ -12,7 +12,7 @@ import { isBusy, isOwnLimit } from "./retry.ts";
 import type { Models } from "./model.ts";
 import { MAX_TABLES, parseLocations, parsePage, parseTable } from "./parse.ts";
 import { schemas, type ToolName } from "./tools.ts";
-import type { Box, Decision, Issue, Needed, Step, Table } from "./types.ts";
+import { type Box, countRows, type Decision, type Issue, type Needed, type Step, type Table } from "./types.ts";
 
 /** The most times the agent may think before the rest goes to a person. */
 export const MAX_TURNS = 3;
@@ -116,8 +116,8 @@ function numberRows(tables: Table[]): Table[] {
   let id = 0;
   return tables.map((table) => ({ ...table, rows: table.rows.map(({ cells }) => ({ id: ++id, cells })) }));
 }
-const sizeOf = ({ rows, columns }: Pick<Table, "columns"> & { rows: unknown[] }) =>
-  `${plural(rows.length, "row")}, ${plural(columns.length, "column")}`;
+const sizeOf = (table: Table) =>
+  `${plural(countRows(table), "row")}, ${plural(table.columns.length, "column")}`;
 const readBy = (reply: AIMessage) => {
   const model = (reply.response_metadata as { model_name?: string } | undefined)?.model_name;
   return model ? `. Read by ${model}` : "";

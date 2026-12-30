@@ -4,7 +4,7 @@ import { toCsv } from "../lib/csv.ts";
 import { parseLocations, parseTable } from "../lib/parse.ts";
 import practice from "./fixtures/practice-tables.json";
 import saved from "./fixtures/pump-parts.json";
-import type { Role, Table } from "../lib/types.ts";
+import { countRows, splitStar, type Role, type Table } from "../lib/types.ts";
 
 const table = (roles: Role[], rows: string[][]): Table => ({
   id: 1, title: "T", box: null,
@@ -93,4 +93,16 @@ test("a value copied from a table is compared with that table", () => {
   expect(differsFromTable(fact("bx-4410", 10), [table])).toBe(false);
   expect(differsFromTable(fact("BX-4418", 10), [table])).toBe(true);
   expect(differsFromTable(fact("BX-4418", 800), [table])).toBe(false);
+});
+
+test("headings are not counted, and a star is kept apart from the item number", () => {
+  const table: Table = {
+    id: 1, title: "", box: null,
+    columns: [{ name: "Item", role: "item" }, { name: "Part", role: "part_number" }, { name: "Description", role: "description" }],
+    rows: [["", "", "GROUP 0601"], ["* 7", "A-1", "PIN"], ["8", "", ""]].map((cells, i) => ({ id: i + 1, cells })),
+  };
+  expect(countRows(table)).toBe(2);
+  expect(splitStar("* 7")).toEqual(["* ", "7"]);
+  expect(splitStar("7")).toEqual(["", "7"]);
+  expect(toCsv(table)).toContain("\r\n7,A-1,PIN\r\n");
 });

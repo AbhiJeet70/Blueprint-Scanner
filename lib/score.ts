@@ -1,5 +1,5 @@
 import { checkTable } from "./checks.ts";
-import type { Decision, Result, Table } from "./types.ts";
+import { type Decision, isHeading, type Result, type Table } from "./types.ts";
 
 /** Item number, part number and quantity: the three values that are scored. */
 export type Values = [item: string, part: string, quantity: string];
@@ -23,7 +23,7 @@ export function partRows(tables: Table[]): ReadRow[] {
   return tables.flatMap((table) => {
     const at = ROLES.map((role) => table.columns.findIndex((column) => column.role === role));
     if (at[1] === -1) return []; // Not a parts list.
-    return table.rows.map(({ id, cells }) => ({ id, values: at.map((i) => cells[i] ?? "") as Values }));
+    return table.rows.filter(({ cells }) => !isHeading(cells, table.columns)).map(({ id, cells }) => ({ id, values: at.map((i) => cells[i] ?? "") as Values }));
   });
 }
 

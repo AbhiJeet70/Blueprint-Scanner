@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { itemOf, type Callouts } from "@/lib/callouts";
-import type { Row, Table } from "@/lib/types";
+import { countRows, isHeading, type Row, splitStar, type Table } from "@/lib/types";
 import { toCsv } from "@/lib/csv";
 
 export function TableEditor(props: {
@@ -44,19 +44,32 @@ export function TableEditor(props: {
           </thead>
           <tbody>
             {table.rows.map((row, r) => {
+              if (isHeading(row.cells, table.columns)) {
+                const i = table.columns.findIndex(({ role }) => role === "description");
+                return (
+                  <tr key={row.id} id={`row-${row.id}`} className="group">
+                    <td colSpan={shown.length}>
+                      <input value={row.cells[i]} aria-label={`Heading, row ${r + 1}`} onChange={(event) => onEdit(row.id, i, event.target.value)} />
+                    </td>
+                  </tr>
+                );
+              }
               const reason = doubt(row);
               const own = itemOf(row, table);
               const drawn = Boolean(callouts?.[own]);
               return [
                 <tr key={row.id} id={`row-${row.id}`} className={[reason && "flag", drawn && own === item && "picked"].filter(Boolean).join(" ") || undefined}>
-                  {shown.map((i) => (
+                  {shown.map((i) => {
+                    const [star, value] = table.columns[i]!.role === "item" ? splitStar(row.cells[i] ?? "") : ["", row.cells[i] ?? ""];
+                    return (
                     <td key={i} className={table.columns[i]!.role}>
                       <input
-                        value={row.cells[i] ?? ""}
-                        size={Math.min(44, Math.max(4, (row.cells[i] ?? "").length + 1))}
+                        value={value}
+                        size={Math.min(44, Math.max(4, value.length + 1))}
                         aria-label={`${names[i]}, row ${r + 1}`}
-                        onChange={(event) => onEdit(row.id, i, event.target.value)}
+                        onChange={(event) => onEdit(row.id, i, star + event.target.value)}
                       />
+                      {star && <abbr title="The manual prints a star here">*<span className="hidden">, marked with a star in the manual</span></abbr>}
                       {table.columns[i]!.role === "item" && drawn && (
                         <button type="button" aria-label={`Show item ${own} in the drawing`} aria-pressed={own === item} onClick={() => onItem(own)}>Show</button>
                       )}
@@ -64,7 +77,8 @@ export function TableEditor(props: {
                         <button type="button" aria-label={`Find ${row.cells[i]} in the manuals`} onClick={() => onFind(row.cells[i]!.trim())}>Find</button>
                       )}
                     </td>
-                  ))}
+                    );
+                  })}
                 </tr>,
                 reason && (
                   <tr key={`${row.id}-why`} className="why">
@@ -82,7 +96,7 @@ export function TableEditor(props: {
         </table>
       </div>
       <div className="under">
-        <p>{table.rows.length} {table.rows.length === 1 ? "row" : "rows"}. Click any cell to correct it.</p>
+        <p>{countRows(table)} {countRows(table) === 1 ? "row" : "rows"}. Click any cell to correct it.</p>
         {canNarrow && (
           <button type="button" onClick={() => setAll(!all)}>{all ? "Only what I asked for" : "Show all columns"}</button>
         )}

@@ -21,8 +21,11 @@ const practice = options.includes("practice");
 const OUT = join("results", practice ? "practice" : "test");
 type Way = (typeof WAYS)[number];
 const APP = process.env.APP_URL || "http://localhost:3210";
-/** Part numbers where the public answer key does not match the page. Checked by eye and in the PDF's text. */
-type Fix = { image: string; item: string; key: string; page: string };
+/**
+ * Rows where the public answer key does not match the page, checked by eye. `page` is the printed
+ * part number, or null for a row that is not on the page. A value that is left out was right.
+ */
+type Fix = { image: string; item: string; key: string; page?: string | null; quantity?: string };
 /** Tables seen while the agent was being built. They are never part of the test. */
 const PRACTICE = new Set([4, 10, 17, 24, 36, 41].map((figure) => `figure_${figure}__table_1.png`));
 type Saved = { image: string; model: string; seconds: number; result: Result };
@@ -124,12 +127,15 @@ function report(file: string) {
   if (!images.length) return console.log("No tables have been read both ways yet.");
   summary("Answer key as published", images);
   const fixes = JSON.parse(readFileSync("results/key-fixes.json", "utf8")) as Fix[];
-  for (const { image, item, key, page } of fixes) {
-    const row = truth.get(image)?.find((values) => values[0] === item && values[1] === key);
+  for (const { image, item, key, page, quantity } of fixes) {
+    const rows = truth.get(image) ?? [];
+    const row = rows.find((values) => values[0] === item && values[1] === key);
     if (!row) throw new Error(`No row in the answer key for ${image}, item ${item}`);
-    row[1] = page;
+    if (page === null) rows.splice(rows.indexOf(row), 1);
+    if (page) row[1] = page;
+    if (quantity) row[2] = quantity;
   }
-  const { fixed, broken, wrong, wrongFlagged } = summary(`With ${fixes.length} mistakes in the key corrected`, images);
+  const { fixed, broken, wrong, wrongFlagged } = summary(`With ${fixes.length} rows of the key corrected`, images);
   console.log({ fixed, broken, wrong, wrongFlagged });
   const sameModel = images.filter((image) => agent.get(image)!.model === once.get(image)!.model);
   if (sameModel.length && sameModel.length < images.length) summary("Only tables read by the same model both ways", sameModel);

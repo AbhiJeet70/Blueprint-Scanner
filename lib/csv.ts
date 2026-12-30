@@ -1,4 +1,4 @@
-import type { Table } from "./types.ts";
+import { splitStar, type Table } from "./types.ts";
 
 /** Spreadsheets can run cells that start with these characters as formulas. */
 function cell(value: string): string {
@@ -10,7 +10,7 @@ function cell(value: string): string {
 export function toCsv(table: Table, only = table.columns.map((_, i) => i)): string {
   const lines = [
     only.map((i) => table.columns[i]!.name),
-    ...table.rows.map((row) => only.map((i) => row.cells[i] ?? "")),
+    ...table.rows.map((row) => only.map((i) => (table.columns[i]!.role === "item" ? splitStar(row.cells[i] ?? "")[1] : (row.cells[i] ?? "")))),
   ];
   return lines.map((line) => line.map(cell).join(",")).join("\r\n") + "\r\n";
 }

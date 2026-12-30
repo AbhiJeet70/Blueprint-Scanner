@@ -10,6 +10,21 @@ export type Column = { name: string; role: Role };
 export type Row = { id: number; cells: string[] };
 export type Table = { id: number; title: string; box: Box | null; columns: Column[]; rows: Row[] };
 
+/** A row with nothing but a description is a heading inside the table, not a part. */
+export function isHeading(cells: string[], columns: Column[]): boolean {
+  return columns.length > 2
+    && columns.some(({ role }) => role === "description")
+    && columns.every(({ role }, i) => Boolean(cells[i]?.trim()) === (role === "description"));
+}
+/** How many rows are parts, or data in any other kind of table. */
+export const countRows = ({ rows, columns }: Table) => rows.filter(({ cells }) => !isHeading(cells, columns)).length;
+
+/** Some manuals print a star before the item number of a changed row. The star is not part of the number. */
+export function splitStar(item: string): [star: string, number: string] {
+  const star = item.match(/^\s*\*[\s*]*/)?.[0] ?? "";
+  return [star, item.slice(star.length)];
+}
+
 /** `column` is a position in the row, or null when the whole row is in doubt. */
 export type Issue = { rowId: number; column: number | null; message: string };
 

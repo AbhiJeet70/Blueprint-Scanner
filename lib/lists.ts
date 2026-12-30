@@ -57,7 +57,10 @@ export async function getList(owner: string, list: string): Promise<Saved | null
 export async function allLists(owner: string): Promise<Summary[]> {
   const { rows } = await db().query<Summary>(
     `select id, name, updated_at as updated,
-       (select coalesce(sum(jsonb_array_length(t -> 'rows')), 0)::int from jsonb_array_elements(data -> 'tables') t) as rows
+       -- A row with one filled cell is a heading, as in isHeading.
+       (select count(*)::int from jsonb_array_elements(data -> 'tables') t, jsonb_array_elements(t -> 'rows') r
+         where jsonb_array_length(t -> 'columns') <= 2
+            or (select count(*) from jsonb_array_elements_text(r -> 'cells') c where trim(c) <> '') <> 1) as rows
      from parts_list where owner = $1 order by updated_at desc`,
     [owner],
   );
