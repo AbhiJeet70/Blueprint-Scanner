@@ -98,8 +98,8 @@ export function SignIn({ ways, email: known, start, problem: before }: { ways: W
     <div className="card account">
       {step === "first" && (
         <>
-          <h1>Sign in</h1>
-          <p>Your scans will be saved, so you can come back to them. You can scan without an account too.</p>
+          <h1>Sign in or register</h1>
+          <p>New here? Use any option below and we’ll create your account. Your parts lists will be saved, so you can come back to them.</p>
           {alert}
           {(ways.google || ways.github) && (
             <div className="providers">
