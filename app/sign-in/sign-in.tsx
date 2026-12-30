@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { encode } from "uqr";
 import type { Ways } from "@/lib/auth";
@@ -116,7 +117,7 @@ export function SignIn({ ways, email: known, start, problem: before }: { ways: W
               <button type="submit" className="main" disabled={busy}>{busy ? "Sending…" : "Email me a code"}</button>
             </form>
           )}
-          <p className="warning">We keep your email address, your name if Google or GitHub gives it, and your parts lists. We never keep the pages you scan. You can delete everything at any time.</p>
+          <p className="warning">We keep your email address, your name if Google or GitHub gives it, and your parts lists. We never keep the pages you scan. The site’s owner can see what is saved, so don’t save anything secret. You can delete everything at any time. <Link href="/privacy">Privacy and disclaimer</Link></p>
         </>
       )}
 

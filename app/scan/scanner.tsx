@@ -259,11 +259,12 @@ export function Scanner({ live, saving, example, wish }: { live: boolean; saving
             {input}
           </div>
           <p className="warning">Don’t upload confidential pages. They are sent to an outside AI service. You get 3 free scans a day.</p>
+          <p className="warning">AI can make mistakes. Check every value with the page before you order or repair anything. <Link href="/privacy">Privacy and disclaimer</Link></p>
           <details className="fate">
             <summary>What happens to your page</summary>
             <p>Your page goes through this app to an outside AI company, which has its own rules and may keep it. This app never saves the page.</p>
             {saving === "on" ? (
-              <p>You are signed in, so the parts lists are saved to <Link href="/lists">My lists</Link>. Other visitors can’t open them, and you can delete them at any time.</p>
+              <p>You are signed in, so the parts lists are saved to <Link href="/lists">My lists</Link>. Other visitors can’t open them, but the site’s owner can see them. You can delete them at any time.</p>
             ) : (
               <p>The parts list isn’t saved either. It is gone when you close this tab{saving === "offered" ? <>, unless you <Link href="/sign-in">sign in</Link> first</> : ""}.</p>
             )}

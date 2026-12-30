@@ -132,7 +132,7 @@ export default function Home() {
       </main>
       <footer className="foot">
         <span className="brand">PartsScribe</span>
-        <p>By <a href="https://abhijeet70.github.io">Abhijeet Dhali</a>. <a href="https://github.com/AbhiJeet70/PartsScribe">Code</a></p>
+        <p>By <a href="https://abhijeet70.github.io">Abhijeet Dhali</a>. <a href="https://github.com/AbhiJeet70/PartsScribe">Code</a>. <a href="/privacy">Privacy and disclaimer</a></p>
       </footer>
     </>
   );
