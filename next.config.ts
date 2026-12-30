@@ -7,6 +7,18 @@ const headers = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
 
+const searchFiles = [
+  "data/manuals.json",
+  // The engine for the search model picks its files as it starts, so the build cannot find them.
+  "node_modules/onnxruntime-node/package.json",
+  "node_modules/onnxruntime-node/dist/**/*.js",
+  "node_modules/onnxruntime-common/package.json",
+  "node_modules/onnxruntime-common/dist/cjs/**",
+  ...["onnxruntime_binding.node", "libonnxruntime.so.1", "*.dll", "*.dylib"].map(
+    (file) => `node_modules/onnxruntime-node/bin/napi-v6/${process.platform}/${process.arch}/${file}`,
+  ),
+];
+
 const config: NextConfig = {
   poweredByHeader: false,
   turbopack: { root: import.meta.dirname },
@@ -17,17 +29,8 @@ const config: NextConfig = {
     // The image library. Its files for this system are loaded in a way that the build can miss.
     "/api/*": ["node_modules/@img/**/*"],
     "/api/part": ["data/manuals.json"],
-    "/api/ask": [
-      "data/manuals.json",
-      // The engine for the search model picks its files as it starts, so the build cannot find them.
-      "node_modules/onnxruntime-node/package.json",
-      "node_modules/onnxruntime-node/dist/**/*.js",
-      "node_modules/onnxruntime-common/package.json",
-      "node_modules/onnxruntime-common/dist/cjs/**",
-      ...["onnxruntime_binding.node", "libonnxruntime.so.1", "*.dll", "*.dylib"].map(
-        (file) => `node_modules/onnxruntime-node/bin/napi-v6/${process.platform}/${process.arch}/${file}`,
-      ),
-    ],
+    "/api/ask": searchFiles,
+    "/api/mcp": searchFiles,
   },
   output: process.env.STANDALONE ? "standalone" : undefined,
   headers: async () => [{ source: "/(.*)", headers }],

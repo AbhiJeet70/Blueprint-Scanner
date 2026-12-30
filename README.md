@@ -71,6 +71,22 @@ I tested the search with the 60 public questions in Enginuity Bench. Ten could n
 
 The trucks have many of the same assemblies, and most questions do not name a truck, so the page asks for one. I compared seven ways to search on these same questions and kept one of the best, so expect new questions to do a little worse. These counts use the local file; Upstash can return slightly different pages. They measure the search only. I have not measured the written answers, and they can leave things out, so check the pages shown with each answer.
 
+## Use it from other AI apps
+
+PartsScribe is also a [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server, so AI apps such as Claude can look things up in the manuals. The address is `https://partsscribe.vercel.app/api/mcp`. In Claude Code:
+
+```bash
+claude mcp add --transport http partsscribe https://partsscribe.vercel.app/api/mcp
+```
+
+| Tool | What it does |
+|---|---|
+| `find_part` | Finds the pages that list an exact part number |
+| `search_manuals` | Finds pages by meaning, for one truck or all four |
+| `check_parts_list` | Flags rows in a parts list that need a second look |
+
+All three only read, and none can reach accounts, saved lists or the AI service. Scanning a page is left out on purpose, because outside apps could use up the shared free AI quota. Inputs have a fixed size, and one internet address gets 100 searches a day. Some AI apps send every user's requests from the same addresses, so their users share that limit.
+
 ## Limits on the agent
 
 - It must zoom in before it can change or confirm a row.
@@ -142,6 +158,8 @@ Images are sent to an outside AI service, so do not upload confidential pages. T
 | Page image | Not saved by the app | Not saved by the app |
 | Parts lists | Not saved | Saved until you delete them |
 | Questions and requests | Not saved | Not saved |
+
+The same goes for questions and lists that other AI apps send through MCP. Those apps have their own privacy rules.
 
 To count daily use, the app keeps a scrambled form of your internet address, which changes each day and is deleted a day after you last use it. The sign-in pages also keep the plain address for a short time to stop people guessing codes. An account holds your email address, your name if Google or GitHub gives it, and your lists. The site's owner runs the database, so its contents are private from other visitors but not hidden from the owner.
 

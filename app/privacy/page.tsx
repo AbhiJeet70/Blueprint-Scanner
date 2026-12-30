@@ -21,6 +21,7 @@ export default function Page() {
         <ul>
           <li><strong>Without an account:</strong> no pages, questions or parts lists.</li>
           <li><strong>With an account:</strong> your email address, your name if GitHub or Google gives it, your sign-in setup, and the parts lists from your scans with their file names. Never the pages.</li>
+          <li><strong>Through another AI app:</strong> no questions or parts lists. That app has its own privacy rules.</li>
           <li><strong>To limit use:</strong> a scrambled form of your internet address for about a day. Signing in also keeps the plain address for a short time, to stop people guessing codes.</li>
         </ul>
         <p>Vercel runs the site, Neon holds the accounts and Upstash holds the daily counts. Sign-in codes are sent with Gmail.</p>

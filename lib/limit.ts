@@ -1,8 +1,11 @@
 import { createHash } from "node:crypto";
 import { Redis } from "@upstash/redis";
 
-/** How often one visitor may use the AI in a day (UTC). All visitors share one small free quota. */
-export const DAILY = { scan: 3, question: 10 } as const;
+/**
+ * How often one visitor may do each thing in a day (UTC). Scans and questions share one small free
+ * AI quota. Searches from other AI apps use no AI here, only the free search database.
+ */
+export const DAILY = { scan: 3, question: 10, search: 100 } as const;
 export type Use = keyof typeof DAILY;
 
 /** Adds to a count and returns the new total. */
@@ -85,8 +88,10 @@ export async function useOne(request: Request, use: Use, counter?: Counter, now 
     await counting(key, -1).catch(() => {});
   };
   if (count <= DAILY[use]) return { refused: null, giveBack };
-  const refused = use === "scan"
-    ? `You have used today's ${DAILY.scan} free scans. The saved examples still work, and you can scan again tomorrow.`
-    : `You have used today's ${DAILY.question} free questions. Please come back tomorrow.`;
-  return { refused, giveBack };
+  const refused = {
+    scan: `You have used today's ${DAILY.scan} free scans. The saved examples still work, and you can scan again tomorrow.`,
+    question: `You have used today's ${DAILY.question} free questions. Please come back tomorrow.`,
+    search: `This address has used today's ${DAILY.search} free searches. The find_part tool still works, and searches start again tomorrow.`,
+  };
+  return { refused: refused[use], giveBack };
 }
