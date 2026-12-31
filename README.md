@@ -27,7 +27,7 @@ AI is quick at copying a parts list, but one wrong character orders the wrong pa
 | First version of the agent, on the same pages | 47 of 53 rows right |
 | Current version, on 52 public tables not used to build it | Not finished yet |
 
-**I do not know yet if the agent helps.** The first version did worse than one simple call, because it cut a table off when it cropped the page. The app now reads the whole page first, and the test on 52 new tables will show if that is enough.
+**I do not know yet if the agent helps.** The first version did worse than one simple call, mostly because it cut a table off when it cropped the page. The app now reads the whole page first, and the test on 52 new tables will show if that is enough.
 
 The answer key belongs to [Enginuity Bench](https://huggingface.co/datasets/enginuity2025/enginuity-bench), a public test set. An AI wrote it. An AI that reads the page correctly can be marked wrong there, so I publish the [corrections](results/key-fixes.json) and score with both versions. [How the testing works](evaluation/README.md) has the method and its gaps.
 

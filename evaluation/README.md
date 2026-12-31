@@ -10,7 +10,7 @@ The 104 corrected rows are in [`results/key-fixes.json`](../results/key-fixes.js
 
 ## Does the agent help?
 
-I do not know yet. On four practice pages with 53 rows, one simple AI call on the whole page got all 53 right. The first version of this app got 47, because it cut one table off when it cropped the page. The app now reads the whole page first. The new version will be tested on 52 public tables that I did not use while building it.
+I do not know yet. On four practice pages with 53 rows, one simple AI call on the whole page got all 53 right. The first version of this app got 47: it cut one table off when it cropped the page, which lost five rows, and it misread one letter in a part number. The app now reads the whole page first. The new version will be tested on 52 public tables that I did not use while building it.
 
 ## How it is scored
 
