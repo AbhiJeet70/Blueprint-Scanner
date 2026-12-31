@@ -7,7 +7,7 @@ const mono = DM_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--
 
 export const metadata: Metadata = {
   title: "PartsScribe",
-  description: "AI copies the parts list from a manual page. An agent zooms in on the rows that look wrong.",
+  description: "Turn a scanned manual page into a parts list for Excel, and ask the manuals about any part.",
 };
 export const viewport: Viewport = { themeColor: "#0a1019" };
 

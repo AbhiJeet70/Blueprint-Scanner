@@ -2,7 +2,7 @@
 
 # PartsScribe
 
-> Upload a page from an equipment manual and get its parts list as a table. An AI agent looks again at the rows that seem wrong, and leaves the unclear ones to you.
+> Upload a page from an equipment manual and get its parts list as a table for Excel. Ask about 21,000 parts in four public truck manuals, and see the pages behind every answer.
 
 **[Try the live app](https://partsscribe.vercel.app)** or **[open a finished example](https://partsscribe.vercel.app/scan?example=1)**. Neither needs an account.
 

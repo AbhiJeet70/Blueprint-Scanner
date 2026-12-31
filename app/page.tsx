@@ -55,9 +55,9 @@ export default function Home() {
       <Header />
       <main className="home">
         <section className="hero">
-          <h1>Parts lists, read <br /><span className="measured">and double-checked.</span></h1>
+          <h1>From manual page <br /><span className="measured">to parts list.</span></h1>
           <div className="pitch">
-            <p>Upload a page from an equipment manual. AI copies every part, then an agent zooms in on the rows that look wrong.</p>
+            <p>Upload a page and get its parts in a table you can open in Excel. Then ask the manuals about any part, and see the pages behind each answer.</p>
             <p>
               <Link className="button main" href="/scan">Start scanning free</Link>
               <Link className="button" href="/scan?example=1">See an example</Link>
@@ -100,7 +100,7 @@ export default function Home() {
             ))}
           </ol>
           <div className="made rise">
-            <p>Free AI models read the page, and an agent built on the same models checks the doubtful rows.</p>
+            <p>Free AI models read your page. The same models answer questions, using only the manual pages.</p>
             <details>
               <summary>See the tools</summary>
               <dl>
