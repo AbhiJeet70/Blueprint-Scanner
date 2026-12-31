@@ -122,6 +122,7 @@ button.main:hover:not(:disabled), .button.main:hover { background: #86c1ff; bord
 .home h3 { font-size: 1.35rem; margin-bottom: 0.6rem; }
 .route h3::before { content: counter(step) ". "; color: var(--accent); }
 .route p, .reasons p { font-size: 0.9rem; }
+.made { grid-column: 2; max-width: 68ch; font-size: 0.9rem; }
 
 .trail ul { display: grid; gap: 0.9rem; margin-top: 1.5rem; }
 .trail li { display: grid; grid-template-columns: 13rem minmax(0, 1fr) 5.5rem; align-items: center; gap: 1rem; font-size: 0.9rem; }
@@ -362,6 +363,7 @@ input::placeholder { color: #8597ac; opacity: 1; }
 
 @media (max-width: 960px) {
   .home > section, .home > .hero, .home > .last, .route, .bench { grid-template-columns: minmax(0, 1fr); }
+  .made { grid-column: 1; }
   .route li { padding: 0 0 1.7rem 1.6rem; border-top: 0; border-left: 2px solid var(--edge-strong); }
   .route li::before { top: 0; left: -8px; width: 14px; height: 2px; }
   .route li:last-child::after { top: auto; right: auto; bottom: 0; left: -8px; width: 14px; height: 2px; }

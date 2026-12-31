@@ -90,6 +90,12 @@ export default function Home() {
               <li key={title} className="rise"><h3>{title}</h3><p>{text}</p></li>
             ))}
           </ol>
+          <p className="made rise">
+            The agent runs on LangGraph and LangChain, and reaches free AI models through OpenRouter. Manual search uses a
+            Hugging Face model and Upstash Vector. Other AI apps can search the manuals too, through a Model Context
+            Protocol (MCP) server. The site is written in TypeScript with Next.js and runs on Vercel. Accounts are kept in
+            Neon Postgres, and Python scores the accuracy tests.
+          </p>
         </section>
 
         <section className="raised">
