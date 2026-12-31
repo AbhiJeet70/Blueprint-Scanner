@@ -68,6 +68,12 @@ flowchart LR
 
 This is retrieval-augmented generation (RAG): find the right pages first, then answer only from them. Part numbers must match exactly, because a number that is only similar is a different part. If the second try still has a part number that is not on the pages, the answer is not shown. Numbers shorter than five characters are not checked.
 
+## Why I built it this way
+
+- **Plain rules check the AI's work**, because rules give the same result every time and cost nothing.
+- **Part numbers need an exact match**, because a similar number is a different part.
+- **The agent stops after three turns**, so it cannot loop forever or use up the free limit.
+
 ## Built with
 
 - **Next.js, React and TypeScript**: the app and its API
