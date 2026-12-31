@@ -123,6 +123,11 @@ button.main:hover:not(:disabled), .button.main:hover { background: #86c1ff; bord
 .route h3::before { content: counter(step) ". "; color: var(--accent); }
 .route p, .reasons p { font-size: 0.9rem; }
 .made { grid-column: 2; max-width: 68ch; font-size: 0.9rem; }
+.made summary { width: fit-content; margin-top: 0.8rem; color: var(--accent); cursor: pointer; }
+.made dl { display: grid; gap: 0.5rem; margin: 0.9rem 0 0; }
+.made dl div { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 1rem; }
+.made dt { color: var(--text-2); }
+.made dd { margin: 0; }
 
 .trail ul { display: grid; gap: 0.9rem; margin-top: 1.5rem; }
 .trail li { display: grid; grid-template-columns: 13rem minmax(0, 1fr) 5.5rem; align-items: center; gap: 1rem; font-size: 0.9rem; }

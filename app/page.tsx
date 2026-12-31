@@ -34,6 +34,15 @@ const ACTIONS = [
   { title: "Ask you", text: "If the page is unclear. It never has to guess." },
 ];
 
+const TOOLS = [
+  { job: "AI models", names: "Gemma 4, Particle 1 and Nemotron, through OpenRouter" },
+  { job: "Agent", names: "LangGraph and LangChain" },
+  { job: "Manual search", names: "Hugging Face and Upstash Vector" },
+  { job: "Other AI apps", names: "Model Context Protocol (MCP) server" },
+  { job: "Website", names: "TypeScript, Next.js, Vercel and Neon Postgres" },
+  { job: "Accuracy tests", names: "Python" },
+];
+
 const parts = saved.tables[0] as Table;
 const odd = new Set(checkTables([parts]).map(({ rowId }) => rowId));
 const WASHER = "MS35338-46";
@@ -90,13 +99,15 @@ export default function Home() {
               <li key={title} className="rise"><h3>{title}</h3><p>{text}</p></li>
             ))}
           </ol>
-          <p className="made rise">
-            Free AI models do the reading, and the agent uses the same ones: Google’s Gemma 4 first, then Particle 1 and
-            NVIDIA’s Nemotron if it is busy. They are reached through OpenRouter, and the agent runs on LangGraph and
-            LangChain. Manual search uses a Hugging Face model and Upstash Vector. Other AI apps can search the manuals too, through a Model Context
-            Protocol (MCP) server. The site is written in TypeScript with Next.js and runs on Vercel. Accounts are kept in
-            Neon Postgres, and Python scores the accuracy tests.
-          </p>
+          <div className="made rise">
+            <p>Free AI models read the page, and an agent built on the same models checks the doubtful rows.</p>
+            <details>
+              <summary>See the tools</summary>
+              <dl>
+                {TOOLS.map(({ job, names }) => <div key={job}><dt>{job}</dt><dd>{names}</dd></div>)}
+              </dl>
+            </details>
+          </div>
         </section>
 
         <section className="raised">
