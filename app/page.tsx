@@ -91,8 +91,9 @@ export default function Home() {
             ))}
           </ol>
           <p className="made rise">
-            The agent runs on LangGraph and LangChain, and reaches free AI models through OpenRouter. Manual search uses a
-            Hugging Face model and Upstash Vector. Other AI apps can search the manuals too, through a Model Context
+            Free AI models do the reading, and the agent uses the same ones: Google’s Gemma 4 first, then Particle 1 and
+            NVIDIA’s Nemotron if it is busy. They are reached through OpenRouter, and the agent runs on LangGraph and
+            LangChain. Manual search uses a Hugging Face model and Upstash Vector. Other AI apps can search the manuals too, through a Model Context
             Protocol (MCP) server. The site is written in TypeScript with Next.js and runs on Vercel. Accounts are kept in
             Neon Postgres, and Python scores the accuracy tests.
           </p>
