@@ -21,7 +21,6 @@ AI is quick at copying a parts list, but one wrong character orders the wrong pa
 
 | What was tested | Result |
 |---|---|
-| The public answer key, checked against the printed pages | **78 of 944 part numbers did not match the page** |
 | Manual search, right page in the top 5 with the truck chosen | 40 of 50 questions |
 | One simple AI call, on 4 practice pages | 53 of 53 rows right |
 | First version of the agent, on the same pages | 47 of 53 rows right |
@@ -29,7 +28,7 @@ AI is quick at copying a parts list, but one wrong character orders the wrong pa
 
 **I do not know yet if the agent helps.** The first version did worse than one simple call, mostly because it cut a table off when it cropped the page. The app now reads the whole page first, and the test on 52 new tables will show if that is enough.
 
-The answer key belongs to [Enginuity Bench](https://huggingface.co/datasets/enginuity2025/enginuity-bench), a public test set. An AI wrote it. An AI that reads the page correctly can be marked wrong there, so I publish the [corrections](results/key-fixes.json) and score with both versions. [How the testing works](evaluation/README.md) has the method and its gaps.
+The tables and their answers come from [Enginuity Bench](https://huggingface.co/datasets/enginuity2025/enginuity-bench), a public test set. Readings are scored with both its published answers and a [corrected version](results/key-fixes.json). [How the testing works](evaluation/README.md) has the method and its gaps.
 
 ## How it works
 
