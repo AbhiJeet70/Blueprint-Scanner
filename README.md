@@ -150,4 +150,6 @@ The manuals are TM 9-2320-280-24P, TM 9-2320-360-24P, TM 9-2320-272-24P-1 and TM
 
 The two images in `public/samples/` are from Enginuity Bench, by Kumar, Motiyani, Kasturi, Seefried, Movva and Ghosal (2026), [doi:10.57967/hf/8702](https://doi.org/10.57967/hf/8702), shared under [Apache 2.0](LICENSES/Apache-2.0.txt). I put each drawing next to its parts list, as in the printed manual, and did not change the contents. The saved reading of the engine mounts is from Particle 1, which read the parts list page on its own in December 2026.
 
-The code is under the [MIT licence](LICENSE).
+The parts data in this repository and the pictures that show those pages, including the link preview picture, are based on Enginuity Bench too, so the same credit and Apache 2.0 licence apply to that material.
+
+My code is under the [PolyForm Noncommercial License 1.0.0](LICENSE). You can read it, learn from it, change it and share it for any noncommercial purpose. To use it in a business or a paid product, ask me first at abhi041096@gmail.com. This makes the code source available, not open source.
