@@ -114,6 +114,10 @@ export default function Home() {
           <div className="aside rise">
             <h2>Follow a part through the manuals</h2>
             <p>Search 21,000 parts from four trucks. Find one part number, or ask a question in your own words.</p>
+            <p>
+              The parts data is from <a href="https://huggingface.co/datasets/enginuity2025/enginuity-bench">Enginuity Bench</a>,
+              a public dataset built from US Army manuals.
+            </p>
             <Link className="button" href="/manuals">Ask the manuals</Link>
           </div>
           <div className="card trail rise">
